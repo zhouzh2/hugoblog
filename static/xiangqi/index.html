@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>奥特曼大战怪兽 · 中国象棋</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,#0b1e3a,#123a6d 300px,#f5f5f7 301px);display:flex;flex-direction:column;align-items:center;padding:14px 8px 28px;min-height:100vh;overflow-x:hidden}
+h1{color:#fff;font-size:23px;margin:6px 0;text-shadow:0 2px 8px rgba(0,0,0,.4);position:relative;z-index:1}
+.bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:8px 0;position:relative;z-index:1}
+button,select{border:1px solid #d2d2d7;background:#fff;border-radius:999px;padding:8px 16px;font-size:15px;cursor:pointer}
+button.on{background:#e53935;color:#fff;border-color:#e53935}
+#status{font-size:18px;font-weight:600;min-height:26px;position:relative;z-index:1}
+#boardWrap{position:relative;z-index:1;background:#f3d9a4;border:10px solid #8d6e63;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);width:min(96vw,560px)}
+#board{position:relative;width:100%;aspect-ratio:9/10}
+.cell{position:absolute;width:11.11%;height:10%;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.piece{width:88%;aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;box-shadow:0 3px 6px rgba(0,0,0,.35);border:2px solid;z-index:2;background:#fff8e1}
+.piece .face{width:52%;height:52%}.piece .face svg{width:100%;height:100%;display:block}
+.piece .ch{font-size:clamp(11px,3.4vw,17px);line-height:1}
+.red{color:#c62828;border-color:#c62828}.black{color:#263238;border-color:#263238;background:#eceff1}
+.sel{outline:3px solid #29b6f6}
+.dot{width:26%;aspect-ratio:1;border-radius:50%;background:rgba(41,182,246,.75);z-index:1}
+.cap{outline:3px dashed #e53935}
+.back{margin-top:16px;color:#0071e3;text-decoration:none;position:relative;z-index:1}
+@media(max-width:900px){img.watch{height:32vh!important;opacity:.5}}
+</style></head><body>
+<img class="watch" src="/gomoku/ultraman.svg" alt="奥特曼" style="position:fixed;left:8px;bottom:0;height:min(72vh,640px);pointer-events:none;z-index:0;filter:drop-shadow(0 8px 16px rgba(0,0,0,.35))">
+<img class="watch" src="/gomoku/gomora.svg" alt="哥莫拉" style="position:fixed;right:8px;bottom:0;height:min(62vh,540px);pointer-events:none;z-index:0;filter:drop-shadow(0 8px 16px rgba(0,0,0,.35))">
+<h1>奥特曼大战怪兽 · 象棋</h1>
+<div class="bar">
+<button id="m2" class="on">双人对弈</button><button id="m1">打电脑怪兽</button>
+<select id="diff"><option value="easy">简单</option><option value="hard">困难</option></select>
+<button id="undo">悔棋</button><button id="restart">重开</button>
+</div>
+<div id="status">奥特曼（红）先走</div>
+<div id="boardWrap"><div id="board"></div></div>
+<a class="back" href="/games/">← 回到小宝游戏乐园</a>
+<script>
+const ULTRA=`<svg viewBox="0 0 100 100"><ellipse cx="50" cy="54" rx="34" ry="40" fill="#eceff1" stroke="#90a4ae" stroke-width="3"/><path d="M50 6 L58 34 L42 34 Z" fill="#eceff1" stroke="#90a4ae" stroke-width="3"/><ellipse cx="36" cy="52" rx="9" ry="6" fill="#fdd835" transform="rotate(-18 36 52)"/><ellipse cx="64" cy="52" rx="9" ry="6" fill="#fdd835" transform="rotate(18 64 52)"/></svg>`;
+const MONSTER=`<svg viewBox="0 0 100 100"><path d="M20 30 L10 8 L34 20 Z" fill="#7cb342"/><path d="M80 30 L90 8 L66 20 Z" fill="#7cb342"/><ellipse cx="50" cy="56" rx="36" ry="38" fill="#9ccc65" stroke="#558b2f" stroke-width="3"/><circle cx="50" cy="46" r="13" fill="#fff"/><circle cx="50" cy="46" r="6" fill="#212121"/></svg>`;
+// piece: {t:type, s:1 red / 2 black} types K A B N R C P
+const CH={1:{K:'帅',A:'仕',B:'相',N:'马',R:'车',C:'炮',P:'兵'},2:{K:'将',A:'士',B:'象',N:'马',R:'车',C:'炮',P:'卒'}};
+const VAL={K:10000,R:600,C:300,N:270,B:120,A:120,P:60};
+let board,turn,over,mode='2p',sel=null,history=[];
+const $=id=>document.getElementById(id);
+let AC;function tone(f,t=.15,type='sine',d=0){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.16,AC.currentTime+d);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d+t);o.connect(g).connect(AC.destination);o.start(AC.currentTime+d);o.stop(AC.currentTime+d+t)}catch(e){}}
+function init(){board=Array.from({length:10},()=>Array(9).fill(null));
+ const back=['R','N','B','A','K','A','B','N','R'];
+ back.forEach((t,x)=>{board[0][x]={t,s:2};board[9][x]={t,s:1}});
+ board[2][1]={t:'C',s:2};board[2][7]={t:'C',s:2};board[7][1]={t:'C',s:1};board[7][7]={t:'C',s:1};
+ [0,2,4,6,8].forEach(x=>{board[3][x]={t:'P',s:2};board[6][x]={t:'P',s:1}});
+ turn=1;over=false;sel=null;history=[];render()}
+function inB(x,y){return x>=0&&x<9&&y>=0&&y<10}
+function palace(x,y,s){return x>=3&&x<=5&&(s===1?y>=7:y<=2)}
+function moves(x,y,bd){bd=bd||board;const p=bd[y][x];if(!p)return[];const res=[];
+ const add=(nx,ny)=>{if(!inB(nx,ny))return;const q=bd[ny][nx];if(!q||q.s!==p.s)res.push([nx,ny])};
+ if(p.t==='K'||p.t==='A'){const dirs=p.t==='K'?[[1,0],[-1,0],[0,1],[0,-1]]:[[1,1],[1,-1],[-1,1],[-1,-1]];
+  dirs.forEach(([dx,dy])=>{if(palace(x+dx,y+dy,p.s))add(x+dx,y+dy)});
+  if(p.t==='K'){let yy=y+(p.s===1?-1:1);while(inB(x,yy)){const q=bd[yy][x];if(q){if(q.t==='K'&&q.s!==p.s)res.push([x,yy]);break}yy+=p.s===1?-1:1}}}
+ else if(p.t==='B'){[[2,2],[2,-2],[-2,2],[-2,-2]].forEach(([dx,dy])=>{const nx=x+dx,ny=y+dy;
+   if(p.s===1&&ny<5)return;if(p.s===2&&ny>4)return;
+   if(inB(nx,ny)&&!bd[y+dy/2][x+dx/2])add(nx,ny)})}
+ else if(p.t==='N'){[[1,2],[2,1],[2,-1],[1,-2],[-1,-2],[-2,-1],[-2,1],[-1,2]].forEach(([dx,dy])=>{
+   const lx=x+(Math.abs(dx)===2?dx/2:0),ly=y+(Math.abs(dy)===2?dy/2:0);
+   if(inB(lx,ly)&&!bd[ly][lx])add(x+dx,y+dy)})}
+ else if(p.t==='R'||p.t==='C'){[[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{let nx=x+dx,ny=y+dy,screens=0;
+   while(inB(nx,ny)){const q=bd[ny][nx];
+    if(p.t==='R'){if(!q)res.push([nx,ny]);else{if(q.s!==p.s)res.push([nx,ny]);break}}
+    else{if(screens===0){if(!q)res.push([nx,ny]);else screens=1}
+     else if(q){if(q.s!==p.s)res.push([nx,ny]);break}}
+    nx+=dx;ny+=dy}})}
+ else if(p.t==='P'){const f=p.s===1?-1:1;add(x,y+f);
+  if(p.s===1&&y<=4||p.s===2&&y>=5){add(x-1,y);add(x+1,y)}}
+ return res}
+function findK(s,bd){for(let y=0;y<10;y++)for(let x=0;x<9;x++){const p=bd[y][x];if(p&&p.t==='K'&&p.s===s)return[x,y]}return null}
+function attacked(s,bd){const k=findK(s,bd);if(!k)return true;
+ for(let y=0;y<10;y++)for(let x=0;x<9;x++){const p=bd[y][x];
+  if(p&&p.s!==s&&moves(x,y,bd).some(([nx,ny])=>nx===k[0]&&ny===k[1]))return true}return false}
+function legalMoves(x,y){return moves(x,y).filter(([nx,ny])=>{
+ const bd=board.map(r=>r.slice());bd[ny][nx]=bd[y][x];bd[y][x]=null;
+ return !attacked(board[y][x].s,bd)})}
+function allLegal(s){const res=[];for(let y=0;y<10;y++)for(let x=0;x<9;x++){
+ const p=board[y][x];if(p&&p.s===s)legalMoves(x,y).forEach(([nx,ny])=>res.push([x,y,nx,ny]))}return res}
+function doMove(x,y,nx,ny){history.push(JSON.stringify(board));
+ const cap=board[ny][nx];board[ny][nx]=board[y][x];board[y][x]=null;sel=null;
+ cap?tone(200,.2,'sawtooth'):tone(660,.08,'square');
+ const next=3-turn;
+ if(!findK(next,board)||allLegal(next).length===0){over=true;render();
+  if(turn===1){[523,659,784,1047].forEach((f,i)=>tone(f,.22,'triangle',i*.14));$('status').textContent='🎉 奥特曼胜利！怪兽被打败啦！'}
+  else{[392,330,262].forEach((f,i)=>tone(f,.3,'triangle',i*.2));$('status').textContent='怪兽赢了…再来一局！'}
+  return}
+ turn=next;render();
+ if(mode==='1p'&&turn===2&&!over){$('status').textContent='怪兽思考中…';setTimeout(aiMove,450)}}
+function evaluate(s){let v=0;for(let y=0;y<10;y++)for(let x=0;x<9;x++){const p=board[y][x];
+ if(p)v+=(p.s===s?VAL[p.t]:-VAL[p.t])+(p.t==='P'&&((p.s===1&&y<=4)||(p.s===2&&y>=5))?(p.s===s?60:-60):0)}return v}
+function aiMove(){if(over)return;const ms=allLegal(2);if(!ms.length)return;
+ let best=null,bestV=-1e9;
+ for(const[x,y,nx,ny]of ms){const save=board[ny][nx];board[ny][nx]=board[y][x];board[y][x]=null;
+  let v=evaluate(2);
+  if($('diff').value==='hard'){let worst=1e9;const replies=allLegal(1);
+   if(!replies.length)v+=5000;
+   for(const[rx,ry,rnx,rny]of replies.slice(0,60)){const s2=board[rny][rnx];board[rny][rnx]=board[ry][rx];board[ry][rx]=null;
+    worst=Math.min(worst,evaluate(2));board[ry][rx]=board[rny][rnx];board[rny][rnx]=s2}
+   if(replies.length)v=worst}
+  board[y][x]=board[ny][nx];board[ny][nx]=save;
+  v+=Math.random()*($('diff').value==='easy'?120:8);
+  if(v>bestV){bestV=v;best=[x,y,nx,ny]}}
+ doMove(...best)}
+function render(){const b=$('board');b.innerHTML='';
+ // grid lines svg
+ const NS='http://www.w3.org/2000/svg';const svg=document.createElementNS(NS,'svg');
+ svg.setAttribute('viewBox','0 0 800 900');svg.style.cssText='position:absolute;inset:0;width:100%;height:100%';
+ const L=(x1,y1,x2,y2)=>{const l=document.createElementNS(NS,'line');
+  l.setAttribute('x1',50+x1*87.5);l.setAttribute('y1',50+y1*88.9);l.setAttribute('x2',50+x2*87.5);l.setAttribute('y2',50+y2*88.9);
+  l.setAttribute('stroke','#8d6e63');l.setAttribute('stroke-width','2');svg.appendChild(l)};
+ for(let y=0;y<10;y++)L(0,y,8,y);
+ for(let x=0;x<9;x++){if(x===0||x===8)L(x,0,x,9);else{L(x,0,x,4);L(x,5,x,9)}}
+ L(3,0,5,2);L(5,0,3,2);L(3,7,5,9);L(5,7,3,9);
+ const t=document.createElementNS(NS,'text');t.setAttribute('x',400);t.setAttribute('y',462);
+ t.setAttribute('text-anchor','middle');t.setAttribute('font-size','34');t.setAttribute('fill','#8d6e63');
+ t.setAttribute('letter-spacing','60');t.textContent='楚河 汉界';svg.appendChild(t);
+ b.appendChild(svg);
+ const targets=sel?legalMoves(sel[0],sel[1]):[];
+ for(let y=0;y<10;y++)for(let x=0;x<9;x++){const c=document.createElement('div');c.className='cell';
+  c.style.left=(x*11.11)+'%';c.style.top=(y*10)+'%';
+  const p=board[y][x];const isT=targets.some(([nx,ny])=>nx===x&&ny===y);
+  if(p){const d=document.createElement('div');d.className='piece '+(p.s===1?'red':'black');
+   if(sel&&sel[0]===x&&sel[1]===y)d.classList.add('sel');
+   if(isT)d.classList.add('cap');
+   d.innerHTML=`<span class="face">${p.s===1?ULTRA:MONSTER}</span><span class="ch">${CH[p.s][p.t]}</span>`;
+   c.appendChild(d)}
+  else if(isT){const d=document.createElement('div');d.className='dot';c.appendChild(d)}
+  c.onclick=()=>click(x,y);b.appendChild(c)}
+ if(!over)$('status').textContent=(turn===1?'奥特曼（红）':'小怪兽（黑）')+'走棋'+(attacked(turn,board)?'，将军！':'')}
+function click(x,y){if(over||(mode==='1p'&&turn===2))return;const p=board[y][x];
+ if(sel&&legalMoves(sel[0],sel[1]).some(([nx,ny])=>nx===x&&ny===y)){doMove(sel[0],sel[1],x,y);return}
+ if(p&&p.s===turn){sel=[x,y];tone(520,.05)}else sel=null;
+ render()}
+$('m2').onclick=()=>{mode='2p';$('m2').classList.add('on');$('m1').classList.remove('on');init()};
+$('m1').onclick=()=>{mode='1p';$('m1').classList.add('on');$('m2').classList.remove('on');init()};
+$('restart').onclick=init;
+$('undo').onclick=()=>{if(!history.length)return;let n=mode==='1p'?2:1;
+ while(n--&&history.length)board=JSON.parse(history.pop());
+ over=false;turn=mode==='1p'?1:(history.length%2?2:1);sel=null;render()};
+init();
+</script></body></html>
