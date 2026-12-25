@@ -22,9 +22,10 @@ button.on{background:#e53935;color:#fff;border-color:#e53935}
 .win{outline:3px solid gold;border-radius:50%}
 .hint::before{background:#e53935;height:3px}.hint::after{background:#e53935;width:3px}
 .back{margin-top:16px;color:#0071e3;text-decoration:none}
+@media(max-width:900px){img[alt="奥特曼"]{height:34vh!important;opacity:.55}img[alt="哥莫拉"]{height:30vh!important;opacity:.55}}
 </style></head><body>
-<div id="bgUltra" style="position:fixed;left:-70px;bottom:0;width:300px;opacity:.16;pointer-events:none;z-index:0"></div>
-<div id="bgMonster" style="position:fixed;right:-70px;bottom:0;width:300px;opacity:.16;pointer-events:none;z-index:0"></div>
+<img src="/gomoku/ultraman.svg" alt="奥特曼" style="position:fixed;left:8px;bottom:0;height:min(72vh,640px);pointer-events:none;z-index:0;filter:drop-shadow(0 8px 16px rgba(0,0,0,.35))">
+<img src="/gomoku/gomora.svg" alt="哥莫拉" style="position:fixed;right:8px;bottom:0;height:min(62vh,540px);pointer-events:none;z-index:0;filter:drop-shadow(0 8px 16px rgba(0,0,0,.35))">
 <h1 style="position:relative;z-index:1">奥特曼大战小怪兽</h1>
 <div id="hero"><span id="heroFace"></span><div id="timer" title="奥特曼的胸灯"></div><span id="monsterFace"></span></div>
 <div class="bar">
@@ -39,7 +40,6 @@ button.on{background:#e53935;color:#fff;border-color:#e53935}
 <script>
 const ULTRA=`<svg viewBox="0 0 100 100"><ellipse cx="50" cy="54" rx="34" ry="40" fill="#eceff1" stroke="#90a4ae" stroke-width="2"/><path d="M50 6 L58 34 L42 34 Z" fill="#eceff1" stroke="#90a4ae" stroke-width="2"/><path d="M22 78 Q50 96 78 78 L74 92 Q50 104 26 92 Z" fill="#e53935"/><ellipse cx="36" cy="52" rx="9" ry="6" fill="#fdd835" transform="rotate(-18 36 52)"/><ellipse cx="64" cy="52" rx="9" ry="6" fill="#fdd835" transform="rotate(18 64 52)"/><path d="M42 76 Q50 80 58 76" stroke="#78909c" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
 const MONSTER=`<svg viewBox="0 0 100 100"><path d="M20 30 L10 8 L34 20 Z" fill="#7cb342"/><path d="M80 30 L90 8 L66 20 Z" fill="#7cb342"/><ellipse cx="50" cy="56" rx="36" ry="38" fill="#9ccc65" stroke="#558b2f" stroke-width="2"/><circle cx="50" cy="46" r="13" fill="#fff"/><circle cx="50" cy="46" r="6" fill="#212121"/><path d="M30 74 Q50 88 70 74 L64 84 L56 76 L48 85 L40 76 L34 84 Z" fill="#fff" stroke="#558b2f"/></svg>`;
-document.getElementById('bgUltra').innerHTML=ULTRA;document.getElementById('bgMonster').innerHTML=MONSTER;
 document.getElementById('heroFace').innerHTML=`<span style="display:block;width:64px;height:64px">${ULTRA}</span>`;
 document.getElementById('monsterFace').innerHTML=`<span style="display:block;width:64px;height:64px">${MONSTER}</span>`;
 const N=13;let board,turn,over,mode='2p',hint=true,scores={'2p':[0,0],'1p':[0,0]},history=[];
