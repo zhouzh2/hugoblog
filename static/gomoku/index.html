@@ -1,35 +1,52 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>亲子五子棋</title>
+<title>奥特曼大战小怪兽 · 五子棋</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f5f7;color:#1d1d1f;display:flex;flex-direction:column;align-items:center;padding:16px}
-h1{font-size:22px;margin:8px 0} .bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:8px 0}
-button{border:1px solid #d2d2d7;background:#fff;border-radius:999px;padding:8px 16px;font-size:15px;cursor:pointer}
-button.on{background:#0071e3;color:#fff;border-color:#0071e3}
-#status{font-size:16px;margin:6px 0;min-height:24px}
-#board{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;background:#e8c98a;padding:10px;border-radius:16px;width:min(92vw,450px);aspect-ratio:1}
-.cell{background:#f3d9a4;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,#0b1e3a,#123a6d 340px,#f5f5f7 341px);color:#1d1d1f;display:flex;flex-direction:column;align-items:center;padding:14px 10px 28px;min-height:100vh}
+h1{color:#fff;font-size:24px;margin:6px 0 2px;text-shadow:0 2px 8px rgba(0,0,0,.4)}
+#hero{display:flex;align-items:center;gap:14px;margin:6px 0}
+#timer{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#bfe9ff,#29b6f6);border:3px solid #cfd8dc;box-shadow:0 0 14px #29b6f6}
+#timer.danger{animation:blink .45s infinite alternate}
+@keyframes blink{from{background:radial-gradient(circle at 40% 40%,#ffcdd2,#e53935);box-shadow:0 0 18px #e53935}to{background:radial-gradient(circle at 40% 40%,#7f0000,#b71c1c);box-shadow:0 0 4px #b71c1c}}
+.bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+button,select{border:1px solid #d2d2d7;background:#fff;border-radius:999px;padding:8px 16px;font-size:15px;cursor:pointer}
+button.on{background:#e53935;color:#fff;border-color:#e53935}
+#status{font-size:18px;font-weight:600;margin:4px 0;min-height:26px}
+#score{color:#424242;margin-bottom:8px}
+#board{display:grid;gap:2px;background:#8d6e63;padding:10px;border-radius:18px;width:min(96vw,640px);aspect-ratio:1;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.cell{background:#f3d9a4;border-radius:4px;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
 .cell::before,.cell::after{content:"";position:absolute;background:#b98d4f}
 .cell::before{width:100%;height:1px}.cell::after{width:1px;height:100%}
-.stone{width:82%;height:82%;border-radius:50%;z-index:1;box-shadow:0 2px 4px rgba(0,0,0,.3)}
-.black{background:radial-gradient(circle at 35% 35%,#666,#000)}
-.white{background:radial-gradient(circle at 35% 35%,#fff,#cfcfcf)}
-.win{outline:3px solid gold}
-.hint::before{background:#0071e3;height:3px}.hint::after{background:#0071e3;width:3px}
+.piece{width:94%;height:94%;z-index:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.piece svg{width:100%;height:100%;display:block}
+.win{outline:3px solid gold;border-radius:50%}
+.hint::before{background:#e53935;height:3px}.hint::after{background:#e53935;width:3px}
+.back{margin-top:16px;color:#0071e3;text-decoration:none}
 </style></head><body>
-<h1>亲子五子棋</h1>
+<h1>奥特曼大战小怪兽</h1>
+<div id="hero"><span id="heroFace"></span><div id="timer" title="奥特曼的胸灯"></div><span id="monsterFace"></span></div>
 <div class="bar">
-<button id="m2" class="on">双人对弈</button><button id="m1">人机对弈</button>
+<button id="m2" class="on">双人对弈</button><button id="m1">打电脑怪兽</button>
 <select id="diff"><option value="easy">简单</option><option value="mid">中等</option><option value="hard">困难</option></select>
 <button id="hintBtn" class="on">小助手提示</button>
 <button id="undo">悔棋</button><button id="restart">重开</button>
 </div>
-<div id="status">黑棋先下</div><div id="score"></div>
+<div id="status">奥特曼先下</div><div id="score"></div>
 <div id="board"></div>
+<a class="back" href="/games/">← 回到小宝游戏乐园</a>
 <script>
-const N=9;let board,turn,over,mode='2p',hint=true,scores={'2p':[0,0],'1p':[0,0]},history=[];
+const ULTRA=`<svg viewBox="0 0 100 100"><ellipse cx="50" cy="54" rx="34" ry="40" fill="#eceff1" stroke="#90a4ae" stroke-width="2"/><path d="M50 6 L58 34 L42 34 Z" fill="#eceff1" stroke="#90a4ae" stroke-width="2"/><path d="M22 78 Q50 96 78 78 L74 92 Q50 104 26 92 Z" fill="#e53935"/><ellipse cx="36" cy="52" rx="9" ry="6" fill="#fdd835" transform="rotate(-18 36 52)"/><ellipse cx="64" cy="52" rx="9" ry="6" fill="#fdd835" transform="rotate(18 64 52)"/><path d="M42 76 Q50 80 58 76" stroke="#78909c" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+const MONSTER=`<svg viewBox="0 0 100 100"><path d="M20 30 L10 8 L34 20 Z" fill="#7cb342"/><path d="M80 30 L90 8 L66 20 Z" fill="#7cb342"/><ellipse cx="50" cy="56" rx="36" ry="38" fill="#9ccc65" stroke="#558b2f" stroke-width="2"/><circle cx="50" cy="46" r="13" fill="#fff"/><circle cx="50" cy="46" r="6" fill="#212121"/><path d="M30 74 Q50 88 70 74 L64 84 L56 76 L48 85 L40 76 L34 84 Z" fill="#fff" stroke="#558b2f"/></svg>`;
+document.getElementById('heroFace').innerHTML=`<span style="display:block;width:64px;height:64px">${ULTRA}</span>`;
+document.getElementById('monsterFace').innerHTML=`<span style="display:block;width:64px;height:64px">${MONSTER}</span>`;
+const N=13;let board,turn,over,mode='2p',hint=true,scores={'2p':[0,0],'1p':[0,0]},history=[];
 const $=id=>document.getElementById(id);
+let AC;function tone(f,t=0.15,type='sine',delay=0){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.18,AC.currentTime+delay);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+delay+t);o.connect(g).connect(AC.destination);o.start(AC.currentTime+delay);o.stop(AC.currentTime+delay+t)}catch(e){}}
+function pew(){tone(880,.08,'square');tone(1320,.1,'square',.06)}
+function growl(){tone(160,.18,'sawtooth');tone(120,.22,'sawtooth',.1)}
+function fanfare(){[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.22,'triangle',i*.14))}
+function sad(){[392,330,262].forEach((f,i)=>tone(f,.3,'triangle',i*.2))}
 function reset(){board=Array.from({length:N},()=>Array(N).fill(0));turn=1;over=false;history=[];render()}
 function lines(x,y,p){const dirs=[[1,0],[0,1],[1,1],[1,-1]];let best=0;
  for(const[dx,dy]of dirs){let c=1,open=0;
@@ -40,32 +57,36 @@ function winnerAt(x,y,p){const dirs=[[1,0],[0,1],[1,1],[1,-1]];
  for(const[dx,dy]of dirs){let cells=[[x,y]];
   for(const s of[1,-1]){let i=x+dx*s,j=y+dy*s;while(i>=0&&i<N&&j>=0&&j<N&&board[j][i]===p){cells.push([i,j]);i+=dx*s;j+=dy*s}}
   if(cells.length>=5)return cells}return null}
+function monsterThreat(){for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(!board[y][x]&&lines(x,y,2)>=1000)return true;return false}
 function aiMove(){if(over)return;const diff=$('diff').value;let cands=[];
  for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(!board[y][x]){
   const near=history.some(([hx,hy])=>Math.abs(hx-x)<=2&&Math.abs(hy-y)<=2);
   if(history.length&&!near)continue;
   cands.push([x,y,lines(x,y,2)*1.1+lines(x,y,1)])}
- cands.sort((a,b)=>b[2]-a[2]);
- let pick=cands[0];
+ cands.sort((a,b)=>b[2]-a[2]);let pick=cands[0];
  if(diff==='easy'&&Math.random()<0.45)pick=cands[Math.floor(Math.random()*Math.min(6,cands.length))];
  if(diff==='mid'){const win=cands.find(c=>lines(c[0],c[1],2)>=100000);const block=cands.find(c=>lines(c[0],c[1],1)>=10000);pick=win||block||pick}
  place(pick[0],pick[1])}
 function place(x,y){if(over||board[y][x])return;board[y][x]=turn;history.push([x,y]);
+ turn===1?pew():growl();
  const w=winnerAt(x,y,turn);
  if(w){over=true;scores[mode][turn-1]++;render(w);
-  $('status').textContent=(turn===1?'⚫ 黑棋':'⚪ 白棋')+' 获胜！🎉';return}
+  if(turn===1){fanfare();$('status').textContent='🎉 奥特曼胜利！怪兽被打败啦！'}
+  else{sad();$('status').textContent='怪兽赢了…奥特曼快站起来，再来一局！'}
+  return}
  turn=3-turn;render();
- if(mode==='1p'&&turn===2&&!over){$('status').textContent='AI 思考中…';setTimeout(aiMove,450)}}
-function render(winCells){const b=$('board');b.innerHTML='';
+ if(mode==='1p'&&turn===2&&!over){$('status').textContent='怪兽思考中…';setTimeout(aiMove,500)}}
+function render(winCells){const b=$('board');b.style.gridTemplateColumns=`repeat(${N},1fr)`;b.innerHTML='';
  let hintCell=null;
  if(hint&&!over){outer:for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(!board[y][x]&&lines(x,y,3-turn)>=10000){hintCell=[x,y];break outer}}
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const c=document.createElement('div');c.className='cell';
   if(hintCell&&hintCell[0]===x&&hintCell[1]===y)c.classList.add('hint');
-  if(board[y][x]){const s=document.createElement('div');s.className='stone '+(board[y][x]===1?'black':'white');
+  if(board[y][x]){const s=document.createElement('div');s.className='piece';s.innerHTML=board[y][x]===1?ULTRA:MONSTER;
    if(winCells&&winCells.some(([wx,wy])=>wx===x&&wy===y))s.classList.add('win');c.appendChild(s)}
   c.onclick=()=>{if(mode==='1p'&&turn===2)return;place(x,y)};b.appendChild(c)}
- if(!over)$('status').textContent=(turn===1?'⚫ 黑棋':'⚪ 白棋')+' 落子';
- $('score').textContent=`比分 黑 ${scores[mode][0]} : ${scores[mode][1]} 白`}
+ $('timer').classList.toggle('danger',!over&&monsterThreat());
+ if(!over)$('status').textContent=turn===1?'奥特曼落子':'小怪兽落子';
+ $('score').textContent=`比分 奥特曼 ${scores[mode][0]} : ${scores[mode][1]} 小怪兽`}
 $('m2').onclick=()=>{mode='2p';$('m2').classList.add('on');$('m1').classList.remove('on');reset()};
 $('m1').onclick=()=>{mode='1p';$('m1').classList.add('on');$('m2').classList.remove('on');reset()};
 $('hintBtn').onclick=e=>{hint=!hint;e.target.classList.toggle('on',hint);render()};
