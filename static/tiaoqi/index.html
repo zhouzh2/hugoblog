@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>奥特曼大战小怪兽 · 跳棋</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,#0b1e3a,#123a6d 300px,#f5f5f7 301px);display:flex;flex-direction:column;align-items:center;padding:14px 8px 28px;min-height:100vh;overflow-x:hidden}
+h1{color:#fff;font-size:23px;margin:6px 0;text-shadow:0 2px 8px rgba(0,0,0,.4);position:relative;z-index:1}
+.bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:8px 0;position:relative;z-index:1}
+button{border:1px solid #d2d2d7;background:#fff;border-radius:999px;padding:8px 16px;font-size:15px;cursor:pointer}
+button.on{background:#e53935;color:#fff;border-color:#e53935}
+#status{font-size:18px;font-weight:600;min-height:26px;position:relative;z-index:1}
+#wrap{position:relative;z-index:1;width:min(96vw,600px)}
+.hole{position:absolute;width:5.6%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#d7ccc8;border:2px solid #a1887f;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.hole svg{width:92%;height:92%;display:block}
+.p1{background:#ffebee;border-color:#e53935}.p2{background:#e8f5e9;border-color:#43a047}
+.sel{outline:3px solid #29b6f6}.target{background:#b3e5fc;border-color:#29b6f6}
+.back{margin-top:16px;color:#0071e3;text-decoration:none;position:relative;z-index:1}
+@media(max-width:900px){img.watch{height:32vh!important;opacity:.5}}
+</style></head><body>
+<img class="watch" src="/gomoku/ultraman.svg" alt="奥特曼" style="position:fixed;left:8px;bottom:0;height:min(72vh,640px);pointer-events:none;z-index:0;filter:drop-shadow(0 8px 16px rgba(0,0,0,.35))">
+<img class="watch" src="/gomoku/gomora.svg" alt="哥莫拉" style="position:fixed;right:8px;bottom:0;height:min(62vh,540px);pointer-events:none;z-index:0;filter:drop-shadow(0 8px 16px rgba(0,0,0,.35))">
+<h1>奥特曼大战小怪兽 · 跳棋</h1>
+<div class="bar">
+<button id="m2" class="on">双人对弈</button><button id="m1">打电脑怪兽</button>
+<button id="undo">悔棋</button><button id="restart">重开</button>
+</div>
+<div id="status">奥特曼先走，把 10 个奥特曼送到对面怪兽家！</div>
+<div id="wrap"></div>
+<a class="back" href="/games/">← 回到小宝游戏乐园</a>
+<script>
+const ULTRA=`<svg viewBox="0 0 100 100"><ellipse cx="50" cy="54" rx="34" ry="40" fill="#eceff1" stroke="#90a4ae" stroke-width="3"/><path d="M50 6 L58 34 L42 34 Z" fill="#eceff1" stroke="#90a4ae" stroke-width="3"/><ellipse cx="36" cy="52" rx="9" ry="6" fill="#fdd835" transform="rotate(-18 36 52)"/><ellipse cx="64" cy="52" rx="9" ry="6" fill="#fdd835" transform="rotate(18 64 52)"/></svg>`;
+const MONSTER=`<svg viewBox="0 0 100 100"><path d="M20 30 L10 8 L34 20 Z" fill="#7cb342"/><path d="M80 30 L90 8 L66 20 Z" fill="#7cb342"/><ellipse cx="50" cy="56" rx="36" ry="38" fill="#9ccc65" stroke="#558b2f" stroke-width="3"/><circle cx="50" cy="46" r="13" fill="#fff"/><circle cx="50" cy="46" r="6" fill="#212121"/></svg>`;
+// axial coords (q,r), s=-q-r; star board: max(|q|,|r|,|s|)<=8 and at least two <=4... standard: hex radius 4 plus 6 triangles
+const cells=[];const key=(q,r)=>q+','+r;const cellSet=new Set();
+for(let q=-8;q<=8;q++)for(let r=-8;r<=8;r++){const s=-q-r;
+ const a=[Math.abs(q),Math.abs(r),Math.abs(s)].sort((x,y)=>x-y);
+ if(a[2]<=8&&a[1]<=4){cells.push([q,r]);cellSet.add(key(q,r))}}
+const DIRS=[[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]];
+let board,turn,over,mode='2p',sel=null,targets=[],history=[];
+const $=id=>document.getElementById(id);
+let AC;function tone(f,t=.15,type='sine',d=0){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.16,AC.currentTime+d);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d+t);o.connect(g).connect(AC.destination);o.start(AC.currentTime+d);o.stop(AC.currentTime+d+t)}catch(e){}}
+function homeCells(player){return cells.filter(([q,r])=>player===1?r>=5:r<=-5)}
+function init(){board={};homeCells(1).forEach(([q,r])=>board[key(q,r)]=1);
+ homeCells(2).forEach(([q,r])=>board[key(q,r)]=2);
+ turn=1;over=false;sel=null;targets=[];history=[];render()}
+function movesFrom(q,r){const res=new Map();
+ for(const[dq,dr]of DIRS){const nq=q+dq,nr=r+dr;
+  if(cellSet.has(key(nq,nr))&&!board[key(nq,nr)])res.set(key(nq,nr),[nq,nr])}
+ // jumps BFS
+ const seen=new Set([key(q,r)]);const queue=[[q,r]];
+ while(queue.length){const[cq,cr]=queue.shift();
+  for(const[dq,dr]of DIRS){const mq=cq+dq,mr=cr+dr,lq=cq+2*dq,lr=cr+2*dr;
+   if(board[key(mq,mr)]&&cellSet.has(key(lq,lr))&&!board[key(lq,lr)]&&!seen.has(key(lq,lr))){
+    seen.add(key(lq,lr));res.set(key(lq,lr),[lq,lr]);queue.push([lq,lr])}}}
+ return[...res.values()]}
+function won(p){return homeCells(3-p).every(([q,r])=>board[key(q,r)]===p)}
+function doMove(from,to){history.push(JSON.stringify(board));
+ board[key(to[0],to[1])]=board[key(from[0],from[1])];delete board[key(from[0],from[1])];
+ sel=null;targets=[];tone(turn===1?880:220,.12,'triangle');
+ if(won(turn)){over=true;render();
+  if(turn===1){[523,659,784,1047].forEach((f,i)=>tone(f,.22,'triangle',i*.14));$('status').textContent='🎉 奥特曼全部到家，胜利！'}
+  else{[392,330,262].forEach((f,i)=>tone(f,.3,'triangle',i*.2));$('status').textContent='怪兽全部到家…再来一局！'}
+  return}
+ turn=3-turn;render();
+ if(mode==='1p'&&turn===2&&!over){$('status').textContent='怪兽思考中…';setTimeout(aiMove,500)}}
+function score(p){let v=0;for(const k in board)if(board[k]===p){const[q,r]=k.split(',').map(Number);
+ v+=p===1?-r:r;if((p===1&&r<=-5)||(p===2&&r>=5))v+=30}return v}
+function aiMove(){if(over)return;let best=null,bestV=-1e9;
+ for(const k in board)if(board[k]===2){const[q,r]=k.split(',').map(Number);
+  for(const[nq,nr]of movesFrom(q,r)){const save=board[key(nq,nr)];
+   board[key(nq,nr)]=2;delete board[k];
+   const v=score(2)+Math.random()*2;
+   delete board[key(nq,nr)];board[k]=2;
+   if(v>bestV){bestV=v;best=[[q,r],[nq,nr]]}}}
+ if(best)doMove(best[0],best[1])}
+function render(){const w=$('wrap');w.innerHTML='';w.style.aspectRatio='1/0.92';
+ const tset=new Set(targets.map(([q,r])=>key(q,r)));
+ for(const[q,r]of cells){const x=50+(q+r/2)*5.4,y=50+r*4.68;
+  const d=document.createElement('div');d.className='hole';
+  d.style.left=x+'%';d.style.top=y+'%';
+  const p=board[key(q,r)];
+  if(p){d.classList.add('p'+p);d.innerHTML=p===1?ULTRA:MONSTER}
+  if(sel&&sel[0]===q&&sel[1]===r)d.classList.add('sel');
+  if(tset.has(key(q,r)))d.classList.add('target');
+  d.onclick=()=>click(q,r);w.appendChild(d)}
+ if(!over)$('status').textContent=(turn===1?'奥特曼':'小怪兽')+'走棋，把棋子送到对面家里！'}
+function click(q,r){if(over||(mode==='1p'&&turn===2))return;
+ if(sel&&targets.some(([nq,nr])=>nq===q&&nr===r)){doMove(sel,[q,r]);return}
+ if(board[key(q,r)]===turn){sel=[q,r];targets=movesFrom(q,r);tone(520,.05)}
+ else{sel=null;targets=[]}
+ render()}
+$('m2').onclick=()=>{mode='2p';$('m2').classList.add('on');$('m1').classList.remove('on');init()};
+$('m1').onclick=()=>{mode='1p';$('m1').classList.add('on');$('m2').classList.remove('on');init()};
+$('restart').onclick=init;
+$('undo').onclick=()=>{if(!history.length)return;let n=mode==='1p'?2:1;
+ while(n--&&history.length)board=JSON.parse(history.pop());
+ over=false;turn=mode==='1p'?1:(history.length%2?2:1);sel=null;targets=[];render()};
+init();
+</script></body></html>
