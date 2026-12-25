@@ -1,6 +1,0 @@
-[[main]]
-  weight = 4
-  identifier = "games"
-  name = "小宝游戏"
-  url = "/games/"
-  title = "给小宝做的小游戏"
