@@ -1,0 +1,2732 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>奥特曼打怪兽 · 五子棋</title>
+  <style>
+    :root {
+      --bg-top: #dff0ff;
+      --bg-bottom: #c7e2ff;
+      --panel-bg: rgba(255, 255, 255, 0.88);
+      --panel-border: rgba(255, 255, 255, 0.95);
+      --text-main: #1e293b;
+      --text-soft: #475569;
+      --ultra-red: #e11d48;
+      --ultra-red-dark: #be123c;
+      --ultra-silver: #cbd5e1;
+      --ultra-blue: #0ea5e9;
+      --ultra-cyan: #38bdf8;
+      --monster-green: #22c55e;
+      --monster-dark: #15803d;
+      --gold: #f59e0b;
+      --gold-light: #fde047;
+      --board-wood-1: #f7dba7;
+      --board-wood-2: #eabf7b;
+      --board-frame: #c88642;
+      --board-frame-dark: #9a5f24;
+      --shadow-soft: 0 8px 24px rgba(30, 64, 120, 0.12);
+      --radius-lg: 22px;
+      --radius-md: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      overflow-x: hidden;
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Rounded Mplus 1c", system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+      background:
+        radial-gradient(circle at 15% 12%, rgba(255, 255, 255, 0.7) 0%, transparent 28%),
+        radial-gradient(circle at 86% 18%, rgba(254, 240, 138, 0.45) 0%, transparent 25%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      touch-action: manipulation;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px 10px 18px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1140px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* ===== Top Header ===== */
+    .top-bar {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--panel-bg);
+      border: 2px solid var(--panel-border);
+      border-radius: var(--radius-lg);
+      padding: 8px 12px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #fb7185, #e11d48);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 3px 8px rgba(225, 29, 72, 0.3);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      color: #0f172a;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-soft);
+      font-weight: 700;
+    }
+
+    .top-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: #e2eefc;
+      padding: 3px;
+      border-radius: 999px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: #334155;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 800;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.18s ease, color 0.18s ease;
+      touch-action: manipulation;
+    }
+
+    .seg-btn:active {
+      transform: scale(0.95);
+    }
+
+    .seg-btn.active {
+      background: linear-gradient(180deg, #38bdf8, #0284c7);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.35);
+    }
+
+    .seg-btn.diff-easy.active {
+      background: linear-gradient(180deg, #4ade80, #16a34a);
+      box-shadow: 0 2px 8px rgba(22, 163, 74, 0.35);
+    }
+
+    .seg-btn.diff-medium.active {
+      background: linear-gradient(180deg, #fbbf24, #d97706);
+      box-shadow: 0 2px 8px rgba(217, 119, 6, 0.35);
+    }
+
+    .seg-btn.diff-hard.active {
+      background: linear-gradient(180deg, #fb7185, #e11d48);
+      box-shadow: 0 2px 8px rgba(225, 29, 72, 0.35);
+    }
+
+    .diff-group.hidden {
+      display: none;
+    }
+
+    .icon-pill-btn {
+      border: none;
+      background: #fff7ed;
+      color: #9a3412;
+      border: 2px solid #fed7aa;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .icon-pill-btn:active {
+      transform: scale(0.95);
+    }
+
+    .icon-pill-btn.muted {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      color: #64748b;
+    }
+
+    /* ===== Main Stage ===== */
+    .stage {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      align-items: start;
+      justify-items: center;
+    }
+
+    /* ===== Mobile/Tablet Compact Fighter Strip ===== */
+    .fighter-strip {
+      width: 100%;
+      max-width: 580px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .fighter-card {
+      background: var(--panel-bg);
+      border: 3px solid var(--panel-border);
+      border-radius: var(--radius-lg);
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--shadow-soft);
+      position: relative;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+      min-width: 0;
+    }
+
+    .fighter-card.ultra-card.is-turn {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25), var(--shadow-soft);
+    }
+
+    .fighter-card.ultra-card.alarm-active {
+      border-color: #ef4444;
+      background: linear-gradient(135deg, #fff1f2, #ffffff);
+      animation: cardAlarmPulse 0.75s ease-in-out infinite;
+    }
+
+    .fighter-card.monster-card {
+      flex-direction: row-reverse;
+      text-align: right;
+    }
+
+    .fighter-card.monster-card.is-turn {
+      border-color: #4ade80;
+      box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.28), var(--shadow-soft);
+    }
+
+    @keyframes cardAlarmPulse {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25), var(--shadow-soft); }
+      50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0.55), 0 6px 20px rgba(239, 68, 68, 0.3); }
+    }
+
+    .fighter-avatar-wrap {
+      width: 56px;
+      height: 56px;
+      flex-shrink: 0;
+      position: relative;
+      display: grid;
+      place-items: center;
+    }
+
+    .fighter-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .fighter-name {
+      font-size: 1rem;
+      font-weight: 900;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .fighter-role {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--text-soft);
+    }
+
+    .turn-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-top: 2px;
+      width: fit-content;
+      opacity: 0.45;
+      background: #e2e8f0;
+      color: #475569;
+      transition: all 0.2s ease;
+    }
+
+    .monster-card .turn-pill {
+      margin-left: auto;
+    }
+
+    .ultra-card.is-turn .turn-pill {
+      opacity: 1;
+      background: #0284c7;
+      color: #ffffff;
+    }
+
+    .ultra-card.alarm-active .turn-pill {
+      opacity: 1;
+      background: #dc2626;
+      color: #ffffff;
+    }
+
+    .monster-card.is-turn .turn-pill {
+      opacity: 1;
+      background: #16a34a;
+      color: #ffffff;
+    }
+
+    .score-box {
+      background: linear-gradient(180deg, #ffffff, #f1f5f9);
+      border: 2px solid #ffffff;
+      border-radius: 18px;
+      padding: 6px 12px;
+      text-align: center;
+      box-shadow: var(--shadow-soft);
+      flex-shrink: 0;
+    }
+
+    .score-label {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #64748b;
+      letter-spacing: 0.5px;
+    }
+
+    .score-numbers {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 1.4rem;
+      font-weight: 900;
+      line-height: 1.15;
+    }
+
+    .score-ultra { color: var(--ultra-red); }
+    .score-sep { color: #94a3b8; font-size: 1.05rem; }
+    .score-monster { color: var(--monster-dark); }
+
+    /* Desktop Side Spectators (hidden below 1024px) */
+    .side-panel {
+      display: none;
+    }
+
+    /* ===== Center Board Area ===== */
+    .board-column {
+      width: 100%;
+      max-width: 580px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Fixed-height status bar so board NEVER jumps */
+    .status-banner {
+      width: 100%;
+      height: 46px;
+      border-radius: 999px;
+      background: var(--panel-bg);
+      border: 2px solid var(--panel-border);
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 14px;
+      font-size: 1rem;
+      font-weight: 900;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+    }
+
+    .status-banner.alarm-warn {
+      background: linear-gradient(90deg, #fff7ed, #ffedd5);
+      border-color: #fb923c;
+      color: #c2410c;
+    }
+
+    .status-banner.alarm-danger {
+      background: linear-gradient(90deg, #ffe4e6, #fecdd3);
+      border-color: #ef4444;
+      color: #b91c1c;
+      animation: bannerFlash 0.8s ease-in-out infinite;
+    }
+
+    .status-banner.win-hint {
+      background: linear-gradient(90deg, #fefce8, #fef08a);
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+
+    @keyframes bannerFlash {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.06); }
+    }
+
+    .banner-lamp {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: radial-gradient(circle at 35% 35%, #bae6fd, #0284c7);
+      box-shadow: 0 0 8px rgba(14, 165, 233, 0.8);
+      border: 2px solid #ffffff;
+    }
+
+    .banner-lamp.red-blink {
+      background: radial-gradient(circle at 35% 35%, #fecaca, #ef4444);
+      animation: lampBlink 0.45s ease-in-out infinite;
+    }
+
+    .banner-lamp.gold-glow {
+      background: radial-gradient(circle at 35% 35%, #fef9c3, #f59e0b);
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.9);
+    }
+
+    @keyframes lampBlink {
+      0%, 100% {
+        box-shadow: 0 0 4px rgba(239, 68, 68, 0.6);
+        transform: scale(0.95);
+        opacity: 0.7;
+      }
+      50% {
+        box-shadow: 0 0 14px rgba(239, 68, 68, 1), 0 0 22px rgba(239, 68, 68, 0.7);
+        transform: scale(1.18);
+        opacity: 1;
+      }
+    }
+
+    /* ===== 13x13 Board Frame ===== */
+    .board-frame {
+      width: min(calc(100vw - 20px), 560px);
+      aspect-ratio: 1 / 1;
+      background: linear-gradient(145deg, #d79750, var(--board-frame) 55%, var(--board-frame-dark));
+      border-radius: 22px;
+      padding: clamp(8px, 2.2vw, 14px);
+      box-shadow:
+        0 14px 30px rgba(100, 62, 18, 0.25),
+        inset 0 2px 3px rgba(255, 240, 210, 0.65),
+        inset 0 -3px 6px rgba(110, 65, 20, 0.4);
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .board-surface {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      border-radius: 12px;
+      background:
+        repeating-linear-gradient(
+          92deg,
+          rgba(160, 100, 40, 0.03) 0px,
+          rgba(160, 100, 40, 0.03) 3px,
+          transparent 3px,
+          transparent 11px
+        ),
+        linear-gradient(155deg, var(--board-wood-1) 0%, var(--board-wood-2) 100%);
+      box-shadow: inset 0 2px 8px rgba(120, 72, 24, 0.22);
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+
+    .board-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+
+    .board-grid {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: repeat(13, 1fr);
+      grid-template-rows: repeat(13, 1fr);
+      width: 100%;
+      height: 100%;
+    }
+
+    .cell {
+      position: relative;
+      border: none;
+      background: transparent;
+      padding: 0;
+      margin: 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+      outline: none;
+    }
+
+    .cell.occupied {
+      cursor: default;
+    }
+
+    /* Subtle hover preview on pointer devices */
+    @media (hover: hover) {
+      .cell:not(.occupied):hover::before {
+        content: "";
+        position: absolute;
+        width: 72%;
+        height: 72%;
+        border-radius: 50%;
+        background: rgba(56, 189, 248, 0.28);
+        border: 2px dashed rgba(2, 132, 199, 0.65);
+        pointer-events: none;
+      }
+      .board-surface.turn-monster .cell:not(.occupied):hover::before {
+        background: rgba(74, 222, 128, 0.28);
+        border-color: rgba(21, 128, 61, 0.65);
+      }
+      .board-surface.locked .cell:hover::before {
+        display: none;
+      }
+    }
+
+    /* Piece wrapper inside cell */
+    .piece {
+      width: 92%;
+      height: 92%;
+      position: relative;
+      z-index: 2;
+      pointer-events: none;
+      animation: pieceDrop 0.22s cubic-bezier(0.22, 1.35, 0.5, 1) both;
+      filter: drop-shadow(0 2px 2.5px rgba(15, 23, 42, 0.32));
+    }
+
+    .piece svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    @keyframes pieceDrop {
+      0% { transform: scale(0.35); opacity: 0.4; }
+      75% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Last move ring */
+    .cell.last-move::after {
+      content: "";
+      position: absolute;
+      inset: 2%;
+      border-radius: 50%;
+      border: 2.5px solid #f59e0b;
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.75);
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    /* Winning 5-in-a-row highlight */
+    .cell.win-cell .piece {
+      animation: winBounce 0.7s ease-in-out infinite alternate;
+      filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.95));
+      z-index: 5;
+    }
+
+    .cell.win-cell::after {
+      content: "";
+      position: absolute;
+      inset: -4%;
+      border-radius: 50%;
+      border: 3px solid #facc15;
+      background: radial-gradient(circle, rgba(254, 240, 138, 0.45), transparent 70%);
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.95);
+      z-index: 4;
+      pointer-events: none;
+      animation: winRingPulse 0.9s ease-in-out infinite;
+    }
+
+    @keyframes winBounce {
+      0% { transform: scale(1) translateY(0); }
+      100% { transform: scale(1.1) translateY(-2px); }
+    }
+
+    @keyframes winRingPulse {
+      0%, 100% { transform: scale(0.95); opacity: 0.85; }
+      50% { transform: scale(1.08); opacity: 1; }
+    }
+
+    /* Helper Hint markers */
+    .hint-dot {
+      position: absolute;
+      width: 78%;
+      height: 78%;
+      border-radius: 50%;
+      z-index: 4;
+      pointer-events: none;
+      display: grid;
+      place-items: center;
+    }
+
+    .hint-dot.hint-win {
+      border: 3px solid #f59e0b;
+      background: radial-gradient(circle, rgba(254, 240, 138, 0.78), rgba(245, 158, 11, 0.22));
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.85);
+      animation: hintPulse 0.85s ease-in-out infinite;
+    }
+
+    .hint-dot.hint-block {
+      border: 3px solid #ef4444;
+      background: radial-gradient(circle, rgba(254, 202, 202, 0.8), rgba(239, 68, 68, 0.22));
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.9);
+      animation: hintPulse 0.65s ease-in-out infinite;
+    }
+
+    .hint-dot svg {
+      width: 62%;
+      height: 62%;
+      display: block;
+    }
+
+    @keyframes hintPulse {
+      0%, 100% { transform: scale(0.84); opacity: 0.72; }
+      50% { transform: scale(1.08); opacity: 1; }
+    }
+
+    /* Ultraman piece tiny chest light also turns red during alarm */
+    .board-surface.alarm-on .piece-um-timer {
+      fill: #ef4444;
+      animation: svgTimerFlash 0.5s ease-in-out infinite;
+    }
+
+    /* Character SVG Chest Color Timer animations */
+    .hero-timer-core {
+      fill: #38bdf8;
+      transition: fill 0.2s ease;
+    }
+
+    .hero-timer-glow {
+      fill: rgba(56, 189, 248, 0.35);
+      transition: fill 0.2s ease;
+    }
+
+    .hero-timer-ring {
+      opacity: 0;
+      stroke: #ef4444;
+      fill: none;
+      transform-origin: center;
+    }
+
+    .alarm-active .hero-timer-core {
+      fill: #ef4444;
+      animation: svgTimerFlash 0.45s ease-in-out infinite;
+    }
+
+    .alarm-active .hero-timer-glow {
+      fill: rgba(239, 68, 68, 0.65);
+      animation: svgTimerFlash 0.45s ease-in-out infinite;
+    }
+
+    .alarm-active .hero-timer-ring {
+      opacity: 1;
+      animation: ringExpand 0.9s ease-out infinite;
+    }
+
+    @keyframes svgTimerFlash {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 1; }
+    }
+
+    @keyframes ringExpand {
+      0% { transform: scale(0.85); opacity: 0.95; stroke-width: 4; }
+      100% { transform: scale(1.75); opacity: 0; stroke-width: 1; }
+    }
+
+    /* Character Mood Animations */
+    .char-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+
+    .mood-cheer .char-svg {
+      animation: cheerJump 0.55s ease-in-out infinite alternate;
+    }
+
+    .mood-silly .char-svg {
+      animation: sillyWiggle 0.45s ease-in-out infinite alternate;
+    }
+
+    .mood-dizzy .char-svg {
+      animation: dizzyShake 0.6s ease-in-out 2;
+    }
+
+    @keyframes cheerJump {
+      0% { transform: translateY(0) scale(1); }
+      100% { transform: translateY(-7px) scale(1.04); }
+    }
+
+    @keyframes sillyWiggle {
+      0% { transform: rotate(-7deg) translateY(0); }
+      100% { transform: rotate(7deg) translateY(-5px); }
+    }
+
+    @keyframes dizzyShake {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-6deg); }
+      75% { transform: rotate(6deg); }
+    }
+
+    /* ===== Bottom Action Controls ===== */
+    .action-bar {
+      width: 100%;
+      max-width: 560px;
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 10px;
+    }
+
+    .big-btn {
+      border: none;
+      border-radius: 18px;
+      padding: 12px 16px;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease, filter 0.15s ease, opacity 0.2s ease;
+      touch-action: manipulation;
+    }
+
+    .big-btn:active:not(:disabled) {
+      transform: translateY(3px);
+    }
+
+    .big-btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .btn-undo {
+      background: linear-gradient(180deg, #fde047, #f59e0b);
+      color: #78350f;
+      box-shadow: 0 5px 0 #b45309, 0 8px 16px rgba(180, 83, 9, 0.22);
+    }
+
+    .btn-restart {
+      background: linear-gradient(180deg, #38bdf8, #0284c7);
+      color: #ffffff;
+      box-shadow: 0 5px 0 #0369a1, 0 8px 16px rgba(3, 105, 161, 0.24);
+    }
+
+    .btn-hint {
+      background: linear-gradient(180deg, #ffffff, #e2e8f0);
+      color: #334155;
+      box-shadow: 0 5px 0 #94a3b8, 0 8px 16px rgba(71, 85, 105, 0.14);
+      padding: 12px 14px;
+      font-size: 0.95rem;
+    }
+
+    .btn-hint.hint-on {
+      background: linear-gradient(180deg, #bbf7d0, #4ade80);
+      color: #14532d;
+      box-shadow: 0 5px 0 #15803d, 0 8px 16px rgba(21, 128, 61, 0.2);
+    }
+
+    /* ===== Victory / Celebration Layer ===== */
+    .fx-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      overflow: hidden;
+    }
+
+    /* Ultraman Specium Ray Beam */
+    .specium-beam {
+      position: absolute;
+      left: -10%;
+      top: 44%;
+      width: 120%;
+      height: 54px;
+      transform: rotate(-8deg) scaleX(0);
+      transform-origin: left center;
+      background: linear-gradient(
+        180deg,
+        rgba(56, 189, 248, 0) 0%,
+        rgba(56, 189, 248, 0.85) 22%,
+        #ffffff 50%,
+        rgba(250, 204, 21, 0.9) 78%,
+        rgba(56, 189, 248, 0) 100%
+      );
+      box-shadow: 0 0 32px #38bdf8, 0 0 60px #fde047;
+      opacity: 0;
+    }
+
+    .specium-beam.fire {
+      animation: fireBeam 1.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes fireBeam {
+      0% { transform: rotate(-8deg) scaleX(0) scaleY(0.4); opacity: 0.9; }
+      25% { transform: rotate(-8deg) scaleX(1) scaleY(1.25); opacity: 1; }
+      70% { transform: rotate(-8deg) scaleX(1) scaleY(0.95); opacity: 0.9; }
+      100% { transform: rotate(-8deg) scaleX(1.05) scaleY(0.1); opacity: 0; }
+    }
+
+    .fx-particle {
+      position: absolute;
+      font-size: 24px;
+      will-change: transform, opacity;
+      animation: particleFly var(--dur, 1.8s) cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+    }
+
+    @keyframes particleFly {
+      0% {
+        transform: translate(0, 0) scale(0.3) rotate(0deg);
+        opacity: 1;
+      }
+      75% {
+        opacity: 1;
+      }
+      100% {
+        transform: translate(var(--dx), var(--dy)) scale(1.2) rotate(var(--rot));
+        opacity: 0;
+      }
+    }
+
+    /* Celebration Modal */
+    .result-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(15, 23, 42, 0.36);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+    }
+
+    .result-modal.show {
+      display: flex;
+      animation: modalFadeIn 0.28s ease-out both;
+    }
+
+    @keyframes modalFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .result-card {
+      width: 100%;
+      max-width: 390px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border-radius: 28px;
+      border: 4px solid #facc15;
+      padding: 22px 20px 20px;
+      text-align: center;
+      box-shadow: 0 22px 48px rgba(15, 23, 42, 0.28);
+      animation: cardPop 0.36s cubic-bezier(0.22, 1.35, 0.5, 1) both;
+    }
+
+    .result-card.monster-won {
+      border-color: #4ade80;
+    }
+
+    .result-card.draw-game {
+      border-color: #38bdf8;
+    }
+
+    @keyframes cardPop {
+      0% { transform: scale(0.75) translateY(20px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    .result-visual {
+      width: 120px;
+      height: 120px;
+      margin: 0 auto 8px;
+      position: relative;
+      display: grid;
+      place-items: center;
+    }
+
+    .result-title {
+      margin: 4px 0 6px;
+      font-size: 1.6rem;
+      font-weight: 900;
+      color: #0f172a;
+    }
+
+    .result-desc {
+      margin: 0 0 16px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #475569;
+      line-height: 1.45;
+    }
+
+    .result-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .result-actions .big-btn {
+      font-size: 1rem;
+      padding: 12px 10px;
+    }
+
+    .btn-peek {
+      background: linear-gradient(180deg, #f1f5f9, #e2e8f0);
+      color: #334155;
+      box-shadow: 0 4px 0 #94a3b8;
+    }
+
+    /* ===== Desktop 3-Column Spectator Layout (>= 1024px) ===== */
+    @media (min-width: 1024px) {
+      body {
+        padding: 14px 18px 20px;
+      }
+
+      .app-shell {
+        gap: 12px;
+      }
+
+      .fighter-strip {
+        display: none;
+      }
+
+      .stage {
+        grid-template-columns: 225px minmax(0, 1fr) 225px;
+        gap: 18px;
+        align-items: center;
+      }
+
+      .side-panel {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        background: var(--panel-bg);
+        border: 3px solid var(--panel-border);
+        border-radius: 26px;
+        padding: 16px 14px;
+        box-shadow: var(--shadow-soft);
+        gap: 8px;
+        width: 100%;
+        transition: border-color 0.25s ease, box-shadow 0.25s ease;
+      }
+
+      .side-panel.ultra-panel.is-turn {
+        border-color: #38bdf8;
+        box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.25), var(--shadow-soft);
+      }
+
+      .side-panel.ultra-panel.alarm-active {
+        border-color: #ef4444;
+        background: linear-gradient(180deg, #fff1f2, #ffffff);
+        animation: cardAlarmPulse 0.75s ease-in-out infinite;
+      }
+
+      .side-panel.monster-panel.is-turn {
+        border-color: #4ade80;
+        box-shadow: 0 0 0 4px rgba(74, 222, 128, 0.28), var(--shadow-soft);
+      }
+
+      .side-hero-stage {
+        width: 148px;
+        height: 158px;
+        display: grid;
+        place-items: center;
+      }
+
+      .side-name {
+        font-size: 1.25rem;
+        font-weight: 900;
+        margin: 0;
+      }
+
+      .side-sub {
+        font-size: 0.85rem;
+        font-weight: 800;
+        color: var(--text-soft);
+      }
+
+      .side-score-pill {
+        background: #f1f5f9;
+        border-radius: 999px;
+        padding: 6px 16px;
+        font-size: 1rem;
+        font-weight: 900;
+        color: #1e293b;
+      }
+
+      .ultra-panel .side-score-pill span { color: var(--ultra-red); font-size: 1.25rem; }
+      .monster-panel .side-score-pill span { color: var(--monster-dark); font-size: 1.25rem; }
+
+      .side-bubble {
+        width: 100%;
+        min-height: 52px;
+        background: #eff6ff;
+        border: 2px solid #bfdbfe;
+        border-radius: 16px;
+        padding: 8px 10px;
+        font-size: 0.88rem;
+        font-weight: 800;
+        color: #1e3a8a;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        line-height: 1.3;
+      }
+
+      .ultra-panel.alarm-active .side-bubble {
+        background: #fee2e2;
+        border-color: #fca5a5;
+        color: #b91c1c;
+      }
+
+      .monster-panel .side-bubble {
+        background: #f0fdf4;
+        border-color: #bbf7d0;
+        color: #14532d;
+      }
+
+      .timer-status-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.82rem;
+        font-weight: 900;
+        padding: 4px 12px;
+        border-radius: 999px;
+        background: #e0f2fe;
+        color: #0369a1;
+      }
+
+      .ultra-panel.alarm-active .timer-status-tag {
+        background: #fee2e2;
+        color: #dc2626;
+      }
+
+      .board-frame {
+        width: min(550px, calc(100vh - 220px));
+        min-width: 440px;
+      }
+    }
+
+    /* ===== Compact Phone Polish (<= 420px, including 375px) ===== */
+    @media (max-width: 420px) {
+      body {
+        padding: 8px 8px 14px;
+      }
+
+      .app-shell {
+        gap: 8px;
+      }
+
+      .top-bar {
+        padding: 7px 10px;
+        border-radius: 18px;
+        justify-content: center;
+      }
+
+      .brand {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .brand-left {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .brand-title {
+        font-size: 1.08rem;
+      }
+
+      .top-controls {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .seg-btn {
+        font-size: 0.84rem;
+        padding: 6px 10px;
+      }
+
+      .fighter-strip {
+        gap: 6px;
+      }
+
+      .fighter-card {
+        padding: 6px 7px;
+        gap: 5px;
+        border-radius: 16px;
+      }
+
+      .fighter-avatar-wrap {
+        width: 44px;
+        height: 44px;
+      }
+
+      .fighter-name {
+        font-size: 0.9rem;
+      }
+
+      .fighter-role {
+        font-size: 0.68rem;
+      }
+
+      .score-box {
+        padding: 5px 8px;
+        border-radius: 14px;
+      }
+
+      .score-numbers {
+        font-size: 1.2rem;
+        gap: 4px;
+      }
+
+      .status-banner {
+        height: 42px;
+        font-size: 0.9rem;
+        padding: 0 10px;
+      }
+
+      .board-frame {
+        width: calc(100vw - 16px);
+        padding: 7px;
+        border-radius: 18px;
+      }
+
+      .action-bar {
+        gap: 8px;
+      }
+
+      .big-btn {
+        padding: 11px 10px;
+        font-size: 0.95rem;
+        border-radius: 15px;
+      }
+    }
+
+    /* Hide mobile sound slot on desktop and vice versa cleanly */
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header & Controls -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-left">
+          <div class="brand-badge" aria-hidden="true">
+            <svg viewBox="0 0 100 100" width="32" height="32">
+              <circle cx="50" cy="50" r="46" fill="#e2e8f0" stroke="#e11d48" stroke-width="6"/>
+              <path d="M50 8 L58 34 L42 34 Z" fill="#e11d48"/>
+              <path d="M18 32 Q50 18 82 32 L78 44 Q50 32 22 44 Z" fill="#e11d48"/>
+              <ellipse cx="34" cy="53" rx="13" ry="8.5" transform="rotate(14 34 53)" fill="#fde047" stroke="#ca8a04" stroke-width="2.5"/>
+              <ellipse cx="66" cy="53" rx="13" ry="8.5" transform="rotate(-14 66 53)" fill="#fde047" stroke="#ca8a04" stroke-width="2.5"/>
+              <circle cx="50" cy="80" r="7" fill="#38bdf8" stroke="#ffffff" stroke-width="2.5"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">奥特曼打怪兽</h1>
+            <div class="brand-sub">13×13 快乐五子棋</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="top-controls">
+        <div class="seg-group" role="group" aria-label="游戏模式">
+          <button type="button" class="seg-btn active" id="modeAiBtn" data-mode="ai">打电脑</button>
+          <button type="button" class="seg-btn" id="modePvpBtn" data-mode="pvp">双人对弈</button>
+        </div>
+
+        <div class="seg-group diff-group" id="diffGroup" role="group" aria-label="电脑难度">
+          <button type="button" class="seg-btn diff-easy active" data-diff="easy">简单</button>
+          <button type="button" class="seg-btn diff-medium" data-diff="medium">中等</button>
+          <button type="button" class="seg-btn diff-hard" data-diff="hard">困难</button>
+        </div>
+
+        <button type="button" class="icon-pill-btn" id="muteBtn" aria-label="声音开关">
+          <span id="muteIcon">🔊</span>
+          <span id="muteText">声音开</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Stage -->
+    <main class="stage">
+      <!-- Desktop Left Spectator: Ultraman -->
+      <aside class="side-panel ultra-panel is-turn" id="desktopUltraPanel">
+        <div class="side-hero-stage" id="desktopUltraSvg"></div>
+        <h2 class="side-name">奥特曼</h2>
+        <div class="side-sub">小朋友执黑先手</div>
+        <div class="timer-status-tag" id="desktopTimerTag">
+          <span class="banner-lamp" id="desktopLampDot"></span>
+          <span id="desktopTimerText">胸灯能量满满</span>
+        </div>
+        <div class="side-score-pill">胜场：<span id="desktopUltraScore">0</span></div>
+        <div class="side-bubble" id="desktopUltraBubble">准备出发！连成五颗就打败小怪兽！</div>
+      </aside>
+
+      <!-- Center Column (also holds compact Fighter HUD on mobile/iPad) -->
+      <section class="board-column">
+        <!-- Mobile / iPad Fighter Score Strip -->
+        <div class="fighter-strip">
+          <div class="fighter-card ultra-card is-turn" id="mobileUltraCard">
+            <div class="fighter-avatar-wrap" id="mobileUltraSvg"></div>
+            <div class="fighter-meta">
+              <div class="fighter-name">奥特曼</div>
+              <div class="fighter-role" id="mobileUltraRole">小朋友 · 黑</div>
+              <div class="turn-pill" id="mobileUltraTurn">轮到你</div>
+            </div>
+          </div>
+
+          <div class="score-box" aria-label="比分">
+            <div class="score-label">比分</div>
+            <div class="score-numbers">
+              <span class="score-ultra" id="mobileUltraScore">0</span>
+              <span class="score-sep">:</span>
+              <span class="score-monster" id="mobileMonsterScore">0</span>
+            </div>
+          </div>
+
+          <div class="fighter-card monster-card" id="mobileMonsterCard">
+            <div class="fighter-avatar-wrap" id="mobileMonsterSvg"></div>
+            <div class="fighter-meta">
+              <div class="fighter-name">小怪兽</div>
+              <div class="fighter-role" id="mobileMonsterRole">电脑 · 白</div>
+              <div class="turn-pill" id="mobileMonsterTurn">等待中</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fixed-height Status / Alarm Banner -->
+        <div class="status-banner" id="statusBanner" role="status" aria-live="polite">
+          <span class="banner-lamp" id="bannerLamp"></span>
+          <span id="statusText">轮到奥特曼出招啦！</span>
+        </div>
+
+        <!-- 13x13 Board -->
+        <div class="board-frame">
+          <div class="board-surface turn-ultra" id="boardSurface">
+            <!-- Crisp SVG Grid Lines & Star Points -->
+            <svg class="board-svg" id="boardLinesSvg" viewBox="0 0 1300 1300" aria-hidden="true"></svg>
+            <!-- Interactive 13x13 Grid Cells centered exactly on intersections -->
+            <div class="board-grid" id="boardGrid" role="grid" aria-label="十三乘十三五子棋棋盘"></div>
+          </div>
+        </div>
+
+        <!-- Kid-Friendly Action Buttons -->
+        <div class="action-bar">
+          <button type="button" class="big-btn btn-undo" id="undoBtn" disabled>↩ 悔棋</button>
+          <button type="button" class="big-btn btn-restart" id="restartBtn">🔄 再来一局</button>
+          <button type="button" class="big-btn btn-hint hint-on" id="hintToggleBtn">💡 提示开</button>
+        </div>
+      </section>
+
+      <!-- Desktop Right Spectator: Monster -->
+      <aside class="side-panel monster-panel" id="desktopMonsterPanel">
+        <div class="side-hero-stage" id="desktopMonsterSvg"></div>
+        <h2 class="side-name">小怪兽</h2>
+        <div class="side-sub" id="desktopMonsterRole">电脑对手（简单）</div>
+        <div class="side-score-pill">胜场：<span id="desktopMonsterScore">0</span></div>
+        <div class="side-bubble" id="desktopMonsterBubble">嘻嘻，我来捣乱啦，看你能不能赢我！</div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Visual FX Overlay (Beam + Stars/Confetti) -->
+  <div class="fx-layer" id="fxLayer" aria-hidden="true">
+    <div class="specium-beam" id="speciumBeam"></div>
+  </div>
+
+  <!-- Game Over Celebration Modal -->
+  <div class="result-modal" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+    <div class="result-card" id="resultCard">
+      <div class="result-visual" id="resultVisual"></div>
+      <h2 class="result-title" id="resultTitle">奥特曼大获全胜！</h2>
+      <p class="result-desc" id="resultDesc">太棒啦！发射斯派修姆光线打跑小怪兽！</p>
+      <div class="result-actions">
+        <button type="button" class="big-btn btn-peek" id="peekBoardBtn">👀 看棋盘</button>
+        <button type="button" class="big-btn btn-restart" id="modalRestartBtn">🔄 再来一局</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ================= Constants ================= */
+      const BOARD_SIZE = 13;
+      const EMPTY = 0;
+      const ULTRAMAN = 1; // Black (Kid)
+      const MONSTER = 2;  // White (AI or Player 2)
+      const DIRS = [
+        [0, 1],
+        [1, 0],
+        [1, 1],
+        [1, -1]
+      ];
+      const DIFF_LABELS = {
+        easy: '简单',
+        medium: '中等',
+        hard: '困难'
+      };
+
+      /* ================= SVG Artwork Builders ================= */
+      function buildUltramanPieceSVG() {
+        return `
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <!-- Outer dark-rimmed token for crisp Black-piece readability -->
+            <circle cx="50" cy="50" r="47" fill="#1e293b"/>
+            <circle cx="50" cy="50" r="42.5" fill="#e2e8f0"/>
+            <!-- Red chest collar hint at bottom -->
+            <path d="M16 74 Q50 62 84 74 A42.5 42.5 0 0 1 16 74 Z" fill="#e11d48"/>
+            <!-- Iconic Ultraman silver head + red markings -->
+            <path d="M22 48 C22 22 34 12 50 12 C66 12 78 22 78 48 C78 65 65 76 50 76 C35 76 22 65 22 48 Z" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
+            <!-- Red forehead & cheek stripes -->
+            <path d="M26 32 Q50 18 74 32 L72 41 Q50 28 28 41 Z" fill="#e11d48"/>
+            <path d="M24 53 L32 62 L27 65 Z" fill="#e11d48"/>
+            <path d="M76 53 L68 62 L73 65 Z" fill="#e11d48"/>
+            <!-- Center silver crest fin -->
+            <path d="M46 9 L54 9 L52.5 34 L47.5 34 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+            <!-- Ears -->
+            <rect x="17" y="42" width="6.5" height="16" rx="3" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+            <rect x="76.5" y="42" width="6.5" height="16" rx="3" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+            <!-- Signature Oval Yellow Eyes -->
+            <ellipse cx="36" cy="48" rx="11.5" ry="7.8" transform="rotate(14 36 48)" fill="#fde047" stroke="#ca8a04" stroke-width="2"/>
+            <ellipse cx="64" cy="48" rx="11.5" ry="7.8" transform="rotate(-14 64 48)" fill="#fde047" stroke="#ca8a04" stroke-width="2"/>
+            <ellipse cx="33" cy="45.5" rx="3.5" ry="1.8" transform="rotate(14 33 45.5)" fill="#ffffff" opacity="0.85"/>
+            <ellipse cx="61" cy="45.5" rx="3.5" ry="1.8" transform="rotate(-14 61 45.5)" fill="#ffffff" opacity="0.85"/>
+            <!-- Cute heroic mouth line -->
+            <path d="M43 65 Q50 68 57 65" fill="none" stroke="#64748b" stroke-width="2.5" stroke-linecap="round"/>
+            <!-- Round Chest Color Timer Dot -->
+            <circle cx="50" cy="82.5" r="7.5" fill="#ffffff"/>
+            <circle class="piece-um-timer" cx="50" cy="82.5" r="5.3" fill="#38bdf8"/>
+            <circle cx="48.2" cy="80.8" r="1.8" fill="#ffffff" opacity="0.85"/>
+          </svg>
+        `;
+      }
+
+      function buildMonsterPieceSVG() {
+        return `
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <!-- Crisp light-rimmed White-piece token -->
+            <circle cx="50" cy="50" r="47" fill="#ffffff" stroke="#86efac" stroke-width="3.5"/>
+            <!-- Cute little horns -->
+            <path d="M27 28 L19 11 L37 20 Z" fill="#fbbf24" stroke="#b45309" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M73 28 L81 11 L63 20 Z" fill="#fbbf24" stroke="#b45309" stroke-width="2" stroke-linejoin="round"/>
+            <!-- Plump green monster face -->
+            <circle cx="50" cy="54" r="35" fill="#4ade80" stroke="#15803d" stroke-width="3"/>
+            <!-- Soft belly/forehead highlight -->
+            <ellipse cx="50" cy="34" rx="18" ry="8" fill="#86efac" opacity="0.6"/>
+            <!-- Rosy cheeks -->
+            <ellipse cx="26" cy="60" rx="6" ry="4" fill="#fb7185" opacity="0.55"/>
+            <ellipse cx="74" cy="60" rx="6" ry="4" fill="#fb7185" opacity="0.55"/>
+            <!-- Big adorable single eye -->
+            <circle cx="50" cy="46" r="17.5" fill="#ffffff" stroke="#15803d" stroke-width="2.5"/>
+            <circle cx="50" cy="46" r="10" fill="#1e1b4b"/>
+            <circle cx="46" cy="41.5" r="4" fill="#ffffff"/>
+            <circle cx="54" cy="50" r="1.8" fill="#ffffff" opacity="0.8"/>
+            <!-- Playful mischievous grin with tiny fang -->
+            <path d="M34 68 Q50 79 66 68" fill="none" stroke="#14532d" stroke-width="3.2" stroke-linecap="round"/>
+            <polygon points="41,71 45,78 49,72" fill="#ffffff" stroke="#14532d" stroke-width="1.5" stroke-linejoin="round"/>
+          </svg>
+        `;
+      }
+
+      function buildUltramanHeroSVG() {
+        return `
+          <svg class="char-svg" viewBox="0 0 160 175" aria-hidden="true">
+            <!-- Subtle heroic aura -->
+            <circle cx="80" cy="90" r="68" fill="rgba(56, 189, 248, 0.12)"/>
+            <!-- Shoulders & Torso -->
+            <path d="M30 164 C32 120 46 106 80 106 C114 106 128 120 130 164 Z" fill="#e2e8f0" stroke="#64748b" stroke-width="3"/>
+            <!-- Iconic red chest armor stripes -->
+            <path d="M36 132 Q80 112 124 132 L127 154 Q80 138 33 154 Z" fill="#e11d48"/>
+            <path d="M48 112 L68 124 L56 135 L39 124 Z" fill="#e11d48"/>
+            <path d="M112 112 L92 124 L104 135 L121 124 Z" fill="#e11d48"/>
+            <!-- Raised little hero fists -->
+            <circle cx="26" cy="128" r="14" fill="#e11d48" stroke="#9f1239" stroke-width="2.5"/>
+            <circle cx="134" cy="128" r="14" fill="#e11d48" stroke="#9f1239" stroke-width="2.5"/>
+            <!-- Chest Color Timer (Animates blue <-> flashing red!) -->
+            <circle class="hero-timer-ring" cx="80" cy="138" r="18"/>
+            <circle class="hero-timer-glow" cx="80" cy="138" r="17"/>
+            <circle cx="80" cy="138" r="13" fill="#ffffff" stroke="#94a3b8" stroke-width="2.5"/>
+            <circle class="hero-timer-core" cx="80" cy="138" r="9.5"/>
+            <circle cx="76.5" cy="134.5" r="3" fill="#ffffff" opacity="0.85"/>
+            <!-- Neck -->
+            <rect x="68" y="92" width="24" height="18" rx="6" fill="#cbd5e1"/>
+            <!-- Head -->
+            <path d="M40 58 C40 24 56 14 80 14 C104 14 120 24 120 58 C120 84 102 98 80 98 C58 98 40 84 40 58 Z" fill="#f1f5f9" stroke="#64748b" stroke-width="3"/>
+            <!-- Red helmet markings -->
+            <path d="M45 36 Q80 19 115 36 L112 49 Q80 33 48 49 Z" fill="#e11d48"/>
+            <path d="M43 66 L54 78 L47 82 Z" fill="#e11d48"/>
+            <path d="M117 66 L106 78 L113 82 Z" fill="#e11d48"/>
+            <!-- Crest Fin -->
+            <path d="M75 6 L85 6 L83 39 L77 39 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/>
+            <!-- Ears -->
+            <rect x="33" y="48" width="9" height="22" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/>
+            <rect x="118" y="48" width="9" height="22" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/>
+            <!-- Oval Yellow Eyes -->
+            <ellipse cx="61" cy="59" rx="15" ry="10" transform="rotate(14 61 59)" fill="#fde047" stroke="#ca8a04" stroke-width="2.5"/>
+            <ellipse cx="99" cy="59" rx="15" ry="10" transform="rotate(-14 99 59)" fill="#fde047" stroke="#ca8a04" stroke-width="2.5"/>
+            <ellipse cx="57" cy="55.5" rx="4.8" ry="2.4" transform="rotate(14 57 55.5)" fill="#ffffff" opacity="0.9"/>
+            <ellipse cx="95" cy="55.5" rx="4.8" ry="2.4" transform="rotate(-14 95 55.5)" fill="#ffffff" opacity="0.9"/>
+            <!-- Confident mouth -->
+            <path d="M71 81 Q80 86 89 81" fill="none" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        `;
+      }
+
+      function buildMonsterHeroSVG() {
+        return `
+          <svg class="char-svg" viewBox="0 0 160 175" aria-hidden="true">
+            <!-- Soft green aura -->
+            <circle cx="80" cy="95" r="66" fill="rgba(74, 222, 128, 0.14)"/>
+            <!-- Cute tail -->
+            <path d="M124 136 Q148 130 144 110" fill="none" stroke="#22c55e" stroke-width="10" stroke-linecap="round"/>
+            <!-- Horns -->
+            <path d="M44 46 L30 14 L62 32 Z" fill="#fbbf24" stroke="#b45309" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M116 46 L130 14 L98 32 Z" fill="#fbbf24" stroke="#b45309" stroke-width="3" stroke-linejoin="round"/>
+            <!-- Little arms -->
+            <ellipse cx="26" cy="112" rx="15" ry="10" transform="rotate(-25 26 112)" fill="#22c55e" stroke="#15803d" stroke-width="3"/>
+            <ellipse cx="134" cy="112" rx="15" ry="10" transform="rotate(25 134 112)" fill="#22c55e" stroke="#15803d" stroke-width="3"/>
+            <!-- Plump round body -->
+            <path d="M32 100 C32 50 48 30 80 30 C112 30 128 50 128 100 C128 142 110 160 80 160 C50 160 32 142 32 100 Z" fill="#4ade80" stroke="#15803d" stroke-width="3.5"/>
+            <!-- Light green belly patch -->
+            <ellipse cx="80" cy="128" rx="30" ry="22" fill="#bbf7d0"/>
+            <!-- Rosy cheeks -->
+            <ellipse cx="47" cy="92" rx="9" ry="5.5" fill="#fb7185" opacity="0.55"/>
+            <ellipse cx="113" cy="92" rx="9" ry="5.5" fill="#fb7185" opacity="0.55"/>
+            <!-- Giant One Eye -->
+            <circle cx="80" cy="74" r="24" fill="#ffffff" stroke="#15803d" stroke-width="3"/>
+            <circle cx="80" cy="74" r="13.5" fill="#1e1b4b"/>
+            <circle cx="74" cy="68" r="5.5" fill="#ffffff"/>
+            <circle cx="86" cy="79" r="2.5" fill="#ffffff" opacity="0.85"/>
+            <!-- Mischievous Smile + Cute Fang -->
+            <path d="M58 102 Q80 118 102 102" fill="none" stroke="#14532d" stroke-width="4" stroke-linecap="round"/>
+            <polygon points="67,107 72,117 77,109" fill="#ffffff" stroke="#14532d" stroke-width="2" stroke-linejoin="round"/>
+            <!-- Little feet -->
+            <ellipse cx="58" cy="160" rx="16" ry="9" fill="#22c55e" stroke="#15803d" stroke-width="3"/>
+            <ellipse cx="102" cy="160" rx="16" ry="9" fill="#22c55e" stroke="#15803d" stroke-width="3"/>
+          </svg>
+        `;
+      }
+
+      function buildTrophySVG() {
+        return `
+          <svg viewBox="0 0 140 140" width="118" height="118" aria-hidden="true">
+            <circle cx="70" cy="70" r="64" fill="#fef9c3"/>
+            <!-- Sparkling stars -->
+            <polygon points="24,26 27,34 35,34 29,39 31,47 24,42 17,47 19,39 13,34 21,34" fill="#f59e0b"/>
+            <polygon points="116,24 119,31 126,31 120,35 122,42 116,38 110,42 112,35 106,31 113,31" fill="#38bdf8"/>
+            <!-- Trophy handles -->
+            <path d="M40 42 C24 42 22 68 44 70" fill="none" stroke="#f59e0b" stroke-width="7" stroke-linecap="round"/>
+            <path d="M100 42 C116 42 118 68 96 70" fill="none" stroke="#f59e0b" stroke-width="7" stroke-linecap="round"/>
+            <!-- Trophy cup -->
+            <path d="M38 30 L102 30 L96 72 C93 88 82 96 70 96 C58 96 47 88 44 72 Z" fill="#facc15" stroke="#d97706" stroke-width="3.5"/>
+            <path d="M48 36 L58 36 L55 74 L48 70 Z" fill="#fef08a" opacity="0.8"/>
+            <!-- Trophy stem & base -->
+            <rect x="63" y="95" width="14" height="16" fill="#f59e0b"/>
+            <rect x="44" y="109" width="52" height="14" rx="6" fill="#d97706"/>
+            <!-- Star on cup -->
+            <polygon points="70,45 74,56 86,56 76,63 80,74 70,67 60,74 64,63 54,56 66,56" fill="#ffffff"/>
+          </svg>
+        `;
+      }
+
+      const HINT_WIN_ICON = `
+        <svg viewBox="0 0 40 40" aria-hidden="true">
+          <polygon points="20,4 24.5,14.5 36,15.5 27,23 29.8,34.5 20,28.5 10.2,34.5 13,23 4,15.5 15.5,14.5" fill="#f59e0b" stroke="#ffffff" stroke-width="2"/>
+        </svg>
+      `;
+
+      const HINT_BLOCK_ICON = `
+        <svg viewBox="0 0 40 40" aria-hidden="true">
+          <circle cx="20" cy="20" r="14" fill="none" stroke="#dc2626" stroke-width="3.5"/>
+          <rect x="17.5" y="10" width="5" height="12" rx="2.5" fill="#dc2626"/>
+          <circle cx="20" cy="27.5" r="2.8" fill="#dc2626"/>
+        </svg>
+      `;
+
+      /* ================= WebAudio Sound Synthesizer ================= */
+      const SoundEngine = {
+        ctx: null,
+        muted: false,
+
+        unlock() {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          if (!this.ctx) {
+            this.ctx = new AudioCtx();
+          }
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        },
+
+        tone(freq, start, duration, type = 'sine', gainVal = 0.16, endFreq = null) {
+          if (this.muted) return;
+          const ctx = this.unlock();
+          if (!ctx) return;
+          const now = ctx.currentTime + start;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (endFreq !== null) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+          }
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(gainVal, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        },
+
+        playUltramanMove() {
+          // Crisp heroic chime + wood tap
+          this.tone(520, 0, 0.09, 'triangle', 0.18, 780);
+          this.tone(240, 0, 0.06, 'sine', 0.12, 140);
+        },
+
+        playMonsterMove() {
+          // Bouncy cute monster plop
+          this.tone(320, 0, 0.11, 'sine', 0.18, 210);
+          this.tone(210, 0.05, 0.09, 'triangle', 0.1, 290);
+        },
+
+        playAlarm(level = 2) {
+          // Iconic Ultraman Color Timer "ding-dong / bi-bi" warning burst
+          const pulses = level >= 2 ? 3 : 2;
+          const interval = level >= 2 ? 0.28 : 0.34;
+          for (let i = 0; i < pulses; i++) {
+            const t = i * interval;
+            this.tone(1046, t, 0.12, 'triangle', 0.15);
+            this.tone(784, t + 0.11, 0.13, 'sine', 0.13);
+          }
+        },
+
+        playUltramanWin() {
+          // Triumphant heroic fanfare + sparkling chimes
+          const fanfare = [
+            [523.25, 0.00, 0.16, 'triangle', 0.18],
+            [659.25, 0.15, 0.16, 'triangle', 0.18],
+            [783.99, 0.30, 0.16, 'triangle', 0.20],
+            [1046.5, 0.46, 0.45, 'triangle', 0.22],
+            [783.99, 0.46, 0.45, 'sine', 0.12],
+            [523.25, 0.46, 0.45, 'sine', 0.12],
+            [880.00, 0.92, 0.16, 'triangle', 0.18],
+            [987.77, 1.08, 0.16, 'triangle', 0.18],
+            [1046.5, 1.24, 0.58, 'triangle', 0.22],
+            [1318.5, 1.24, 0.58, 'sine', 0.14],
+            [1567.9, 1.38, 0.45, 'sine', 0.10]
+          ];
+          fanfare.forEach(([f, s, d, type, g]) => this.tone(f, s, d, type, g));
+        },
+
+        playMonsterWin() {
+          // Funny playful descending boing melody
+          this.tone(440, 0.00, 0.18, 'triangle', 0.16, 415);
+          this.tone(392, 0.20, 0.18, 'triangle', 0.16, 370);
+          this.tone(349, 0.40, 0.18, 'triangle', 0.16, 330);
+          this.tone(294, 0.60, 0.42, 'sawtooth', 0.09, 230);
+          this.tone(240, 0.72, 0.28, 'sine', 0.12, 310);
+        },
+
+        playDraw() {
+          this.tone(523.25, 0.0, 0.16, 'sine', 0.14);
+          this.tone(659.25, 0.18, 0.16, 'sine', 0.14);
+          this.tone(587.33, 0.36, 0.32, 'sine', 0.14);
+        },
+
+        playUndo() {
+          this.tone(540, 0, 0.09, 'sine', 0.12, 360);
+        },
+
+        playClick() {
+          this.tone(620, 0, 0.05, 'sine', 0.09, 720);
+        }
+      };
+
+      /* ================= Game State ================= */
+      const state = {
+        board: createEmptyBoard(),
+        mode: 'ai',          // 'ai' | 'pvp'
+        difficulty: 'easy',  // 'easy' | 'medium' | 'hard'
+        currentPlayer: ULTRAMAN,
+        gameOver: false,
+        winner: 0,           // 0 = none/draw, 1 = ULTRAMAN, 2 = MONSTER
+        winLine: [],         // array of [r, c]
+        history: [],         // array of { r, c, player }
+        scores: {
+          [ULTRAMAN]: 0,
+          [MONSTER]: 0
+        },
+        roundScoreAwarded: 0, // 0, 1, or 2 (allows clean revert on undo!)
+        helperEnabled: true,
+        aiThinking: false,
+        aiTimerId: null,
+        modalTimerId: null,
+        lastAlarmLevel: 0
+      };
+
+      function createEmptyBoard() {
+        return Array.from({ length: BOARD_SIZE }, () => Array(BOARD_SIZE).fill(EMPTY));
+      }
+
+      /* ================= DOM References ================= */
+      const els = {
+        modeAiBtn: document.getElementById('modeAiBtn'),
+        modePvpBtn: document.getElementById('modePvpBtn'),
+        diffGroup: document.getElementById('diffGroup'),
+        diffBtns: Array.from(document.querySelectorAll('[data-diff]')),
+        muteBtn: document.getElementById('muteBtn'),
+        muteIcon: document.getElementById('muteIcon'),
+        muteText: document.getElementById('muteText'),
+        boardLinesSvg: document.getElementById('boardLinesSvg'),
+        boardGrid: document.getElementById('boardGrid'),
+        boardSurface: document.getElementById('boardSurface'),
+        statusBanner: document.getElementById('statusBanner'),
+        bannerLamp: document.getElementById('bannerLamp'),
+        statusText: document.getElementById('statusText'),
+        undoBtn: document.getElementById('undoBtn'),
+        restartBtn: document.getElementById('restartBtn'),
+        hintToggleBtn: document.getElementById('hintToggleBtn'),
+        // Mobile HUD
+        mobileUltraCard: document.getElementById('mobileUltraCard'),
+        mobileMonsterCard: document.getElementById('mobileMonsterCard'),
+        mobileUltraSvg: document.getElementById('mobileUltraSvg'),
+        mobileMonsterSvg: document.getElementById('mobileMonsterSvg'),
+        mobileUltraRole: document.getElementById('mobileUltraRole'),
+        mobileMonsterRole: document.getElementById('mobileMonsterRole'),
+        mobileUltraTurn: document.getElementById('mobileUltraTurn'),
+        mobileMonsterTurn: document.getElementById('mobileMonsterTurn'),
+        mobileUltraScore: document.getElementById('mobileUltraScore'),
+        mobileMonsterScore: document.getElementById('mobileMonsterScore'),
+        // Desktop Side Panels
+        desktopUltraPanel: document.getElementById('desktopUltraPanel'),
+        desktopMonsterPanel: document.getElementById('desktopMonsterPanel'),
+        desktopUltraSvg: document.getElementById('desktopUltraSvg'),
+        desktopMonsterSvg: document.getElementById('desktopMonsterSvg'),
+        desktopTimerTag: document.getElementById('desktopTimerTag'),
+        desktopLampDot: document.getElementById('desktopLampDot'),
+        desktopTimerText: document.getElementById('desktopTimerText'),
+        desktopUltraScore: document.getElementById('desktopUltraScore'),
+        desktopMonsterScore: document.getElementById('desktopMonsterScore'),
+        desktopMonsterRole: document.getElementById('desktopMonsterRole'),
+        desktopUltraBubble: document.getElementById('desktopUltraBubble'),
+        desktopMonsterBubble: document.getElementById('desktopMonsterBubble'),
+        // FX & Modal
+        fxLayer: document.getElementById('fxLayer'),
+        speciumBeam: document.getElementById('speciumBeam'),
+        resultModal: document.getElementById('resultModal'),
+        resultCard: document.getElementById('resultCard'),
+        resultVisual: document.getElementById('resultVisual'),
+        resultTitle: document.getElementById('resultTitle'),
+        resultDesc: document.getElementById('resultDesc'),
+        peekBoardBtn: document.getElementById('peekBoardBtn'),
+        modalRestartBtn: document.getElementById('modalRestartBtn')
+      };
+
+      const cellNodes = []; // 13x13 cache of button elements
+
+      /* ================= Board Construction ================= */
+      function initBoardDOM() {
+        // 1. Draw exact 13x13 grid lines in viewBox 0..1300
+        // Intersections sit at 50 + i * 100 (exact centers of CSS 13x13 grid cells!)
+        let svgMarkup = '';
+        for (let i = 0; i < BOARD_SIZE; i++) {
+          const pos = 50 + i * 100;
+          const isEdge = i === 0 || i === BOARD_SIZE - 1;
+          const sw = isEdge ? 4.5 : 2.6;
+          svgMarkup += `<line x1="50" y1="${pos}" x2="1250" y2="${pos}" stroke="#7c4a1d" stroke-width="${sw}" stroke-linecap="square"/>`;
+          svgMarkup += `<line x1="${pos}" y1="50" x2="${pos}" y2="1250" stroke="#7c4a1d" stroke-width="${sw}" stroke-linecap="square"/>`;
+        }
+        // Star points (天元 + 4 星位 for 13x13)
+        const stars = [
+          [3, 3], [3, 9], [9, 3], [9, 9], [6, 6]
+        ];
+        for (const [r, c] of stars) {
+          const cx = 50 + c * 100;
+          const cy = 50 + r * 100;
+          svgMarkup += `<circle cx="${cx}" cy="${cy}" r="11" fill="#6b3d14"/>`;
+        }
+        els.boardLinesSvg.innerHTML = svgMarkup;
+
+        // 2. Build 13x13 interactive intersection cells
+        const frag = document.createDocumentFragment();
+        for (let r = 0; r < BOARD_SIZE; r++) {
+          cellNodes[r] = [];
+          for (let c = 0; c < BOARD_SIZE; c++) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'cell';
+            btn.dataset.r = String(r);
+            btn.dataset.c = String(c);
+            btn.setAttribute('aria-label', `第${r + 1}行第${c + 1}列`);
+            frag.appendChild(btn);
+            cellNodes[r][c] = btn;
+          }
+        }
+        els.boardGrid.innerHTML = '';
+        els.boardGrid.appendChild(frag);
+
+        // 3. Populate character SVGs
+        els.desktopUltraSvg.innerHTML = buildUltramanHeroSVG();
+        els.desktopMonsterSvg.innerHTML = buildMonsterHeroSVG();
+        els.mobileUltraSvg.innerHTML = buildUltramanHeroSVG();
+        els.mobileMonsterSvg.innerHTML = buildMonsterHeroSVG();
+      }
+
+      /* ================= Gomoku Rules & Threat Analysis ================= */
+      function inBounds(r, c) {
+        return r >= 0 && r < BOARD_SIZE && c >= 0 && c < BOARD_SIZE;
+      }
+
+      function getWinningCells(board, r, c, player) {
+        const winSet = new Map();
+        for (const [dr, dc] of DIRS) {
+          const line = [[r, c]];
+          let nr = r + dr, nc = c + dc;
+          while (inBounds(nr, nc) && board[nr][nc] === player) {
+            line.push([nr, nc]);
+            nr += dr;
+            nc += dc;
+          }
+          nr = r - dr;
+          nc = c - dc;
+          while (inBounds(nr, nc) && board[nr][nc] === player) {
+            line.push([nr, nc]);
+            nr -= dr;
+            nc -= dc;
+          }
+          if (line.length >= 5) {
+            for (const [lr, lc] of line) {
+              winSet.set(`${lr},${lc}`, [lr, lc]);
+            }
+          }
+        }
+        return Array.from(winSet.values());
+      }
+
+      function makesFiveAt(board, r, c, player) {
+        if (board[r][c] !== EMPTY) return false;
+        for (const [dr, dc] of DIRS) {
+          let count = 1;
+          let nr = r + dr, nc = c + dc;
+          while (inBounds(nr, nc) && board[nr][nc] === player) {
+            count++;
+            nr += dr;
+            nc += dc;
+          }
+          nr = r - dr;
+          nc = c - dc;
+          while (inBounds(nr, nc) && board[nr][nc] === player) {
+            count++;
+            nr -= dr;
+            nc -= dc;
+          }
+          if (count >= 5) return true;
+        }
+        return false;
+      }
+
+      // Checks if placing `player` at empty (r, c) creates an unstoppable Open Four (_PPPP_)
+      function makesOpenFourAt(board, r, c, player) {
+        if (board[r][c] !== EMPTY) return false;
+        for (const [dr, dc] of DIRS) {
+          let posCount = 0;
+          let nr = r + dr, nc = c + dc;
+          while (inBounds(nr, nc) && board[nr][nc] === player) {
+            posCount++;
+            nr += dr;
+            nc += dc;
+          }
+          const posOpen = inBounds(nr, nc) && board[nr][nc] === EMPTY;
+
+          let negCount = 0;
+          nr = r - dr;
+          nc = c - dc;
+          while (inBounds(nr, nc) && board[nr][nc] === player) {
+            negCount++;
+            nr -= dr;
+            nc -= dc;
+          }
+          const negOpen = inBounds(nr, nc) && board[nr][nc] === EMPTY;
+
+          if (1 + posCount + negCount === 4 && posOpen && negOpen) {
+            return true;
+          }
+        }
+        return false;
+      }
+
+      // Full board threat analysis for Chest Timer Alarm & Helper Hints
+      function analyzeThreats(board) {
+        const ultramanWins = [];
+        const monsterWins = [];
+        const monsterOpenThrees = [];
+
+        for (let r = 0; r < BOARD_SIZE; r++) {
+          for (let c = 0; c < BOARD_SIZE; c++) {
+            if (board[r][c] !== EMPTY) continue;
+            if (makesFiveAt(board, r, c, ULTRAMAN)) {
+              ultramanWins.push([r, c]);
+            }
+            if (makesFiveAt(board, r, c, MONSTER)) {
+              monsterWins.push([r, c]);
+            } else if (makesOpenFourAt(board, r, c, MONSTER)) {
+              monsterOpenThrees.push([r, c]);
+            }
+          }
+        }
+
+        let dangerLevel = 0;
+        if (monsterWins.length > 0) {
+          dangerLevel = 2; // Monster has 4-in-a-row / 冲四 / 活四!
+        } else if (monsterOpenThrees.length > 0) {
+          dangerLevel = 1; // Monster has live 3 / 活三!
+        }
+
+        return {
+          ultramanWins,
+          monsterWins,
+          monsterOpenThrees,
+          dangerLevel
+        };
+      }
+
+      /* ================= AI Engine (Easy / Medium / Hard) ================= */
+      function getCandidateMoves(board, radius = 2) {
+        const seen = new Uint8Array(BOARD_SIZE * BOARD_SIZE);
+        const candidates = [];
+        let hasStones = false;
+
+        for (let r = 0; r < BOARD_SIZE; r++) {
+          for (let c = 0; c < BOARD_SIZE; c++) {
+            if (board[r][c] !== EMPTY) {
+              hasStones = true;
+              const rMin = Math.max(0, r - radius);
+              const rMax = Math.min(BOARD_SIZE - 1, r + radius);
+              const cMin = Math.max(0, c - radius);
+              const cMax = Math.min(BOARD_SIZE - 1, c + radius);
+              for (let nr = rMin; nr <= rMax; nr++) {
+                for (let nc = cMin; nc <= cMax; nc++) {
+                  if (board[nr][nc] === EMPTY) {
+                    const idx = nr * BOARD_SIZE + nc;
+                    if (!seen[idx]) {
+                      seen[idx] = 1;
+                      candidates.push([nr, nc]);
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        if (!hasStones) {
+          return [[6, 6]];
+        }
+        return candidates;
+      }
+
+      // Evaluate placing `player` at empty (r, c) across all 4 directions
+      function scoreMoveForPlayer(board, r, c, player) {
+        let total = 0;
+        let fours = 0;
+        let openThrees = 0;
+
+        for (const [dr, dc] of DIRS) {
+          // Inspect contiguous run + one-gap extensions
+          let p1 = 0;
+          let nr = r + dr, nc = c + dc;
+          while (inBounds(nr, nc) && board[nr][nc] === player) {
+            p1++;
+            nr += dr;
+            nc += dc;
+          }
+          const posEmpty1 = inBounds(nr, nc) && board[nr][nc] === EMPTY;
+          let p2 = 0;
+          let posEmpty2 = false;
+          if (posEmpty1) {
+            let nr2 = nr + dr, nc2 = nc + dc;
+            while (inBounds(nr2, nc2) && board[nr2][nc2] === player) {
+              p2++;
+              nr2 += dr;
+              nc2 += dc;
+            }
+            posEmpty2 = inBounds(nr2, nc2) && board[nr2][nc2] === EMPTY;
+          }
+
+          let n1 = 0;
+          nr = r - dr;
+          nc = c - dc;
+          while (inBounds(nr, nc) && board[nr][nc] === player) {
+            n1++;
+            nr -= dr;
+            nc -= dc;
+          }
+          const negEmpty1 = inBounds(nr, nc) && board[nr][nc] === EMPTY;
+          let n2 = 0;
+          let negEmpty2 = false;
+          if (negEmpty1) {
+            let nr2 = nr - dr, nc2 = nc - dc;
+            while (inBounds(nr2, nc2) && board[nr2][nc2] === player) {
+              n2++;
+              nr2 -= dr;
+              nc2 -= dc;
+            }
+            negEmpty2 = inBounds(nr2, nc2) && board[nr2][nc2] === EMPTY;
+          }
+
+          const mainLen = 1 + p1 + n1;
+          const openEnds = (posEmpty1 ? 1 : 0) + (negEmpty1 ? 1 : 0);
+
+          if (mainLen >= 5) {
+            return 1000000;
+          } else if (mainLen === 4) {
+            if (openEnds === 2) {
+              total += 120000;
+              fours += 2;
+            } else if (openEnds === 1) {
+              total += 16000;
+              fours += 1;
+            }
+          } else if (mainLen === 3) {
+            // Check jump-four (e.g. PPP_P)
+            if ((posEmpty1 && p2 >= 1) || (negEmpty1 && n2 >= 1)) {
+              total += 15000;
+              fours += 1;
+            } else if (openEnds === 2) {
+              total += 6500;
+              openThrees += 1;
+            } else if (openEnds === 1) {
+              total += 750;
+            }
+          } else if (mainLen === 2) {
+            // Check jump-four (PP_PP) or jump-open-three (_PP_P_)
+            if ((posEmpty1 && p2 >= 2) || (negEmpty1 && n2 >= 2)) {
+              total += 14000;
+              fours += 1;
+            } else if ((posEmpty1 && p2 === 1 && negEmpty1 && posEmpty2) || (negEmpty1 && n2 === 1 && posEmpty1 && negEmpty2)) {
+              total += 5200;
+              openThrees += 1;
+            } else if (openEnds === 2) {
+              total += 450;
+            } else if (openEnds === 1) {
+              total += 70;
+            }
+          } else {
+            // mainLen === 1, check gapped connections (P_PPP, P_PP)
+            if ((posEmpty1 && p2 >= 3) || (negEmpty1 && n2 >= 3)) {
+              total += 13500;
+              fours += 1;
+            } else if ((posEmpty1 && p2 === 2 && negEmpty1 && posEmpty2) || (negEmpty1 && n2 === 2 && posEmpty1 && negEmpty2)) {
+              total += 4800;
+              openThrees += 1;
+            } else if (openEnds === 2) {
+              total += 25;
+            }
+          }
+        }
+
+        // Combo bonuses (double threats are lethal!)
+        if (fours >= 2) total += 95000;
+        else if (fours >= 1 && openThrees >= 1) total += 80000;
+        else if (openThrees >= 2) total += 45000;
+
+        // Gentle center gravity
+        const centerDist = Math.abs(r - 6) + Math.abs(c - 6);
+        total += Math.max(0, 14 - centerDist);
+        return total;
+      }
+
+      // Static board evaluation from Monster's perspective for Hard minimax
+      function evaluateBoardState(board) {
+        const candidates = getCandidateMoves(board, 2);
+        let monsterBest = 0;
+        let monsterSum = 0;
+        let ultraBest = 0;
+        let ultraSum = 0;
+
+        for (let i = 0; i < candidates.length; i++) {
+          const [r, c] = candidates[i];
+          const ms = scoreMoveForPlayer(board, r, c, MONSTER);
+          const us = scoreMoveForPlayer(board, r, c, ULTRAMAN);
+          if (ms > monsterBest) monsterBest = ms;
+          if (us > ultraBest) ultraBest = us;
+          if (ms >= 400) monsterSum += ms * 0.15;
+          if (us >= 400) ultraSum += us * 0.15;
+        }
+        return (monsterBest + monsterSum) - (ultraBest * 1.12 + ultraSum);
+      }
+
+      function chooseAIMove(board, difficulty) {
+        const candidates = getCandidateMoves(board, 2);
+        if (candidates.length === 0) return null;
+
+        // First check immediate 5-in-a-row wins/blocks
+        const myWins = [];
+        const oppWins = [];
+        for (const [r, c] of candidates) {
+          if (makesFiveAt(board, r, c, MONSTER)) myWins.push([r, c]);
+          if (makesFiveAt(board, r, c, ULTRAMAN)) oppWins.push([r, c]);
+        }
+
+        if (difficulty === 'easy') {
+          // Kid-friendly Easy mode:
+          // - Takes own immediate win 75% of the time (teaches watching the red chest light!)
+          // - Blocks kid's 4-in-a-row 45% of the time (so a 5-year-old's attack regularly succeeds!)
+          if (myWins.length > 0 && Math.random() < 0.75) {
+            return myWins[0];
+          }
+          if (oppWins.length > 0 && Math.random() < 0.45) {
+            return oppWins[0];
+          }
+          const nearCandidates = getCandidateMoves(board, 1);
+          const pool = nearCandidates.length > 0 ? nearCandidates : candidates;
+          const scored = pool.map(([r, c]) => {
+            const att = scoreMoveForPlayer(board, r, c, MONSTER);
+            const def = scoreMoveForPlayer(board, r, c, ULTRAMAN);
+            // Slight preference for building cute monster lines (so alarm triggers sometimes!)
+            const score = att * 1.15 + def * 0.55 + Math.random() * 650;
+            return { r, c, score };
+          });
+          scored.sort((a, b) => b.score - a.score);
+          const topK = Math.min(5, scored.length);
+          const pick = scored[Math.floor(Math.random() * topK)];
+          return [pick.r, pick.c];
+        }
+
+        // Medium & Hard ALWAYS take immediate 5 and ALWAYS block opponent's immediate 5
+        if (myWins.length > 0) return myWins[0];
+        if (oppWins.length > 0) return oppWins[0];
+
+        if (difficulty === 'medium') {
+          const scored = candidates.map(([r, c]) => {
+            const att = scoreMoveForPlayer(board, r, c, MONSTER);
+            const def = scoreMoveForPlayer(board, r, c, ULTRAMAN);
+            const score = Math.max(att * 1.08, def) + (att + def) * 0.35 + Math.random() * 45;
+            return { r, c, score };
+          });
+          scored.sort((a, b) => b.score - a.score);
+          // Pick best or very close second
+          if (scored.length > 1 && scored[0].score < 12000 && scored[0].score - scored[1].score < 300 && Math.random() < 0.3) {
+            return [scored[1].r, scored[1].c];
+          }
+          return [scored[0].r, scored[0].c];
+        }
+
+        // Hard: Ranked tactical search (2-ply alpha-beta with lethal shortcuts)
+        const ranked = candidates.map(([r, c]) => {
+          const att = scoreMoveForPlayer(board, r, c, MONSTER);
+          const def = scoreMoveForPlayer(board, r, c, ULTRAMAN);
+          return { r, c, att, def, combined: Math.max(att * 1.12, def * 1.05) + (att + def) * 0.3 };
+        });
+        ranked.sort((a, b) => b.combined - a.combined);
+
+        // Immediate open-4 / double threat shortcut
+        if (ranked[0].att >= 80000) return [ranked[0].r, ranked[0].c];
+        if (ranked[0].def >= 80000) return [ranked[0].r, ranked[0].c];
+
+        const topMoves = ranked.slice(0, Math.min(11, ranked.length));
+        let bestMove = [topMoves[0].r, topMoves[0].c];
+        let bestVal = -Infinity;
+
+        for (const m of topMoves) {
+          board[m.r][m.c] = MONSTER;
+          // Opponent's best reply (ply 2)
+          const replyCands = getCandidateMoves(board, 2);
+          let worstForMonster = Infinity;
+
+          // Rank opponent replies quickly
+          const oppRanked = [];
+          for (let i = 0; i < replyCands.length; i++) {
+            const [rr, rc] = replyCands[i];
+            if (makesFiveAt(board, rr, rc, ULTRAMAN)) {
+              worstForMonster = -900000;
+              break;
+            }
+            const oAtt = scoreMoveForPlayer(board, rr, rc, ULTRAMAN);
+            const oDef = scoreMoveForPlayer(board, rr, rc, MONSTER);
+            oppRanked.push({ r: rr, c: rc, s: Math.max(oAtt * 1.1, oDef) + (oAtt + oDef) * 0.25 });
+          }
+
+          if (worstForMonster > -900000) {
+            oppRanked.sort((a, b) => b.s - a.s);
+            const oppTop = oppRanked.slice(0, Math.min(8, oppRanked.length));
+            for (const om of oppTop) {
+              board[om.r][om.c] = ULTRAMAN;
+              const val = evaluateBoardState(board);
+              board[om.r][om.c] = EMPTY;
+              if (val < worstForMonster) {
+                worstForMonster = val;
+              }
+              if (worstForMonster <= bestVal) {
+                break; // Alpha-beta cutoff
+              }
+            }
+          }
+
+          board[m.r][m.c] = EMPTY;
+
+          // Tie-break with immediate heuristic score
+          const finalVal = worstForMonster + m.combined * 0.04;
+          if (finalVal > bestVal) {
+            bestVal = finalVal;
+            bestMove = [m.r, m.c];
+          }
+        }
+
+        return bestMove;
+      }
+
+      /* ================= Visual FX (Beam & Celebration Particles) ================= */
+      function clearFX() {
+        els.speciumBeam.classList.remove('fire');
+        const old = els.fxLayer.querySelectorAll('.fx-particle');
+        old.forEach((n) => n.remove());
+      }
+
+      function triggerUltramanWinFX() {
+        clearFX();
+        // Fire Specium Ray!
+        void els.speciumBeam.offsetWidth;
+        els.speciumBeam.classList.add('fire');
+
+        const symbols = ['⭐', '✨', '🌟', '🏆', '💫', '⚡'];
+        const cx = window.innerWidth / 2;
+        const cy = window.innerHeight / 2;
+
+        for (let i = 0; i < 32; i++) {
+          const el = document.createElement('div');
+          el.className = 'fx-particle';
+          el.textContent = symbols[i % symbols.length];
+          const angle = (Math.PI * 2 * i) / 32 + (Math.random() - 0.5) * 0.3;
+          const dist = 110 + Math.random() * Math.min(window.innerWidth, 420) * 0.7;
+          el.style.left = `${cx}px`;
+          el.style.top = `${cy}px`;
+          el.style.fontSize = `${18 + Math.random() * 18}px`;
+          el.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+          el.style.setProperty('--dy', `${Math.sin(angle) * dist - 40}px`);
+          el.style.setProperty('--rot', `${(Math.random() - 0.5) * 540}deg`);
+          el.style.setProperty('--dur', `${1.2 + Math.random() * 0.9}s`);
+          els.fxLayer.appendChild(el);
+          setTimeout(() => el.remove(), 2300);
+        }
+      }
+
+      function triggerMonsterWinFX() {
+        clearFX();
+        const symbols = ['👾', '😜', '💚', '⭐', '💨'];
+        const cx = window.innerWidth / 2;
+        const cy = window.innerHeight / 2;
+
+        for (let i = 0; i < 20; i++) {
+          const el = document.createElement('div');
+          el.className = 'fx-particle';
+          el.textContent = symbols[i % symbols.length];
+          const angle = (Math.PI * 2 * i) / 20 + (Math.random() - 0.5) * 0.4;
+          const dist = 90 + Math.random() * 200;
+          el.style.left = `${cx}px`;
+          el.style.top = `${cy}px`;
+          el.style.fontSize = `${18 + Math.random() * 14}px`;
+          el.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+          el.style.setProperty('--dy', `${Math.sin(angle) * dist - 20}px`);
+          el.style.setProperty('--rot', `${(Math.random() - 0.5) * 360}deg`);
+          el.style.setProperty('--dur', `${1.2 + Math.random() * 0.7}s`);
+          els.fxLayer.appendChild(el);
+          setTimeout(() => el.remove(), 2100);
+        }
+      }
+
+      /* ================= Rendering & UI Sync ================= */
+      function renderPieceAt(r, c, player) {
+        const cell = cellNodes[r][c];
+        cell.innerHTML = '';
+        if (player === EMPTY) {
+          cell.classList.remove('occupied');
+          return;
+        }
+        cell.classList.add('occupied');
+        const piece = document.createElement('div');
+        piece.className = 'piece';
+        piece.innerHTML = player === ULTRAMAN ? buildUltramanPieceSVG() : buildMonsterPieceSVG();
+        cell.appendChild(piece);
+      }
+
+      function syncFullBoardDOM() {
+        for (let r = 0; r < BOARD_SIZE; r++) {
+          for (let c = 0; c < BOARD_SIZE; c++) {
+            const cell = cellNodes[r][c];
+            const val = state.board[r][c];
+            cell.classList.remove('last-move', 'win-cell');
+            const hasPiece = cell.querySelector('.piece');
+            if (val === EMPTY) {
+              if (cell.innerHTML !== '') cell.innerHTML = '';
+              cell.classList.remove('occupied');
+            } else {
+              // Avoid re-triggering drop animation for already placed stones
+              if (!hasPiece || cell.dataset.piece !== String(val)) {
+                renderPieceAt(r, c, val);
+                cell.dataset.piece = String(val);
+              }
+            }
+            if (val === EMPTY) {
+              delete cell.dataset.piece;
+            }
+          }
+        }
+
+        // Last move highlight
+        if (state.history.length > 0) {
+          const last = state.history[state.history.length - 1];
+          cellNodes[last.r][last.c].classList.add('last-move');
+        }
+
+        // Winning 5-in-a-row highlight
+        if (state.winLine.length > 0) {
+          for (const [r, c] of state.winLine) {
+            cellNodes[r][c].classList.add('win-cell');
+          }
+        }
+      }
+
+      function clearHintDots() {
+        const dots = els.boardGrid.querySelectorAll('.hint-dot');
+        dots.forEach((d) => d.remove());
+      }
+
+      function renderHints(threats) {
+        clearHintDots();
+        if (state.gameOver || state.aiThinking || !state.helperEnabled) return;
+        // Helper assists小朋友 (Ultraman) on Ultraman's turn!
+        if (state.currentPlayer !== ULTRAMAN) return;
+
+        const winKeys = new Set();
+        for (const [r, c] of threats.ultramanWins) {
+          winKeys.add(`${r},${c}`);
+          const dot = document.createElement('div');
+          dot.className = 'hint-dot hint-win';
+          dot.innerHTML = HINT_WIN_ICON;
+          cellNodes[r][c].appendChild(dot);
+        }
+
+        for (const [r, c] of threats.monsterWins) {
+          if (winKeys.has(`${r},${c}`)) continue;
+          const dot = document.createElement('div');
+          dot.className = 'hint-dot hint-block';
+          dot.innerHTML = HINT_BLOCK_ICON;
+          cellNodes[r][c].appendChild(dot);
+        }
+      }
+
+      function updateUI(playAlarmSoundIfNeeded = false) {
+        syncFullBoardDOM();
+
+        const threats = state.gameOver
+          ? { ultramanWins: [], monsterWins: [], monsterOpenThrees: [], dangerLevel: 0 }
+          : analyzeThreats(state.board);
+
+        renderHints(threats);
+
+        const alarmOn = !state.gameOver && threats.dangerLevel > 0;
+
+        // Play Color Timer alarm sound when danger enters or escalates
+        if (playAlarmSoundIfNeeded && alarmOn && (threats.dangerLevel >= state.lastAlarmLevel || state.currentPlayer === ULTRAMAN)) {
+          if (threats.dangerLevel > state.lastAlarmLevel || (state.currentPlayer === ULTRAMAN && state.history.length > 0 && state.history[state.history.length - 1].player === MONSTER)) {
+            SoundEngine.playAlarm(threats.dangerLevel);
+          }
+        }
+        state.lastAlarmLevel = threats.dangerLevel;
+
+        // Board turn & alarm classes
+        els.boardSurface.classList.toggle('turn-ultra', !state.gameOver && state.currentPlayer === ULTRAMAN);
+        els.boardSurface.classList.toggle('turn-monster', !state.gameOver && state.currentPlayer === MONSTER);
+        els.boardSurface.classList.toggle('locked', state.gameOver || state.aiThinking);
+        els.boardSurface.classList.toggle('alarm-on', alarmOn);
+
+        // Turn & Alarm states on cards/panels
+        const ultraTurn = !state.gameOver && state.currentPlayer === ULTRAMAN;
+        const monsterTurn = !state.gameOver && state.currentPlayer === MONSTER;
+
+        els.mobileUltraCard.classList.toggle('is-turn', ultraTurn);
+        els.mobileUltraCard.classList.toggle('alarm-active', alarmOn);
+        els.desktopUltraPanel.classList.toggle('is-turn', ultraTurn);
+        els.desktopUltraPanel.classList.toggle('alarm-active', alarmOn);
+
+        els.mobileMonsterCard.classList.toggle('is-turn', monsterTurn);
+        els.desktopMonsterPanel.classList.toggle('is-turn', monsterTurn);
+
+        // Mood animations
+        const setMood = (el, mood) => {
+          el.classList.remove('mood-cheer', 'mood-silly', 'mood-dizzy');
+          if (mood) el.classList.add(mood);
+        };
+        if (state.gameOver && state.winner === ULTRAMAN) {
+          setMood(els.desktopUltraSvg, 'mood-cheer');
+          setMood(els.mobileUltraSvg, 'mood-cheer');
+          setMood(els.desktopMonsterSvg, 'mood-dizzy');
+          setMood(els.mobileMonsterSvg, 'mood-dizzy');
+        } else if (state.gameOver && state.winner === MONSTER) {
+          setMood(els.desktopUltraSvg, 'mood-dizzy');
+          setMood(els.mobileUltraSvg, 'mood-dizzy');
+          setMood(els.desktopMonsterSvg, 'mood-silly');
+          setMood(els.mobileMonsterSvg, 'mood-silly');
+        } else {
+          setMood(els.desktopUltraSvg, '');
+          setMood(els.mobileUltraSvg, '');
+          setMood(els.desktopMonsterSvg, '');
+          setMood(els.mobileMonsterSvg, '');
+        }
+
+        // Scores
+        els.mobileUltraScore.textContent = String(state.scores[ULTRAMAN]);
+        els.mobileMonsterScore.textContent = String(state.scores[MONSTER]);
+        els.desktopUltraScore.textContent = String(state.scores[ULTRAMAN]);
+        els.desktopMonsterScore.textContent = String(state.scores[MONSTER]);
+
+        // Role labels
+        const monsterRoleShort = state.mode === 'ai' ? `电脑(${DIFF_LABELS[state.difficulty]}) · 白` : '玩家2 · 白';
+        const monsterRoleLong = state.mode === 'ai' ? `电脑对手（${DIFF_LABELS[state.difficulty]}）` : '双人对弈（白子）';
+        els.mobileMonsterRole.textContent = monsterRoleShort;
+        els.desktopMonsterRole.textContent = monsterRoleLong;
+
+        // Turn pills
+        if (state.gameOver) {
+          els.mobileUltraTurn.textContent = state.winner === ULTRAMAN ? '胜利！' : (state.winner === MONSTER ? '加油！' : '平局');
+          els.mobileMonsterTurn.textContent = state.winner === MONSTER ? '胜利！' : (state.winner === ULTRAMAN ? '被打跑' : '平局');
+        } else {
+          els.mobileUltraTurn.textContent = alarmOn ? '🚨 警报！' : (ultraTurn ? '轮到你' : '等待中');
+          els.mobileMonsterTurn.textContent = monsterTurn ? (state.aiThinking ? '思考中…' : '轮到它') : '等待中';
+        }
+
+        // Desktop chest timer badge
+        els.desktopLampDot.classList.toggle('red-blink', alarmOn);
+        els.desktopTimerText.textContent = alarmOn
+          ? (threats.dangerLevel >= 2 ? '叮咚！胸灯闪红报警！' : '注意！胸灯变红啦！')
+          : '胸灯蓝光能量满满';
+
+        // Banner text & lamp
+        els.statusBanner.classList.remove('alarm-warn', 'alarm-danger', 'win-hint');
+        els.bannerLamp.classList.remove('red-blink', 'gold-glow');
+
+        if (state.gameOver) {
+          if (state.winner === ULTRAMAN) {
+            els.statusBanner.classList.add('win-hint');
+            els.bannerLamp.classList.add('gold-glow');
+            els.statusText.textContent = '🏆 奥特曼五连胜！发射必杀光线！';
+            els.desktopUltraBubble.textContent = '耶！我们联手打败了小怪兽！你真棒！';
+            els.desktopMonsterBubble.textContent = '哎呀呀，晕头转向啦，下次我还会来的！';
+          } else if (state.winner === MONSTER) {
+            els.statusBanner.classList.add('alarm-warn');
+            els.statusText.textContent = '👾 小怪兽偷袭成功！快点再来一局打败它！';
+            els.desktopUltraBubble.textContent = '没关系，奥特曼不会认输，我们再来一局！';
+            els.desktopMonsterBubble.textContent = '嘿嘿嘿！我跳个胜利舞，再来比一场呀！';
+          } else {
+            els.statusText.textContent = '🤝 棋盘下满啦！平局，势均力敌！';
+            els.desktopUltraBubble.textContent = '打成平手啦！我们再来决一胜负！';
+            els.desktopMonsterBubble.textContent = '哇，你也很厉害嘛，平局！';
+          }
+        } else if (state.aiThinking) {
+          if (alarmOn) {
+            els.statusBanner.classList.add(threats.dangerLevel >= 2 ? 'alarm-danger' : 'alarm-warn');
+            els.bannerLamp.classList.add('red-blink');
+          }
+          els.statusText.textContent = '👾 小怪兽正在滴溜溜转眼睛思考…';
+          els.desktopMonsterBubble.textContent = '让我看看下一步放在哪里好呢…';
+        } else if (state.currentPlayer === ULTRAMAN) {
+          if (threats.ultramanWins.length > 0 && state.helperEnabled) {
+            els.statusBanner.classList.add('win-hint');
+            els.bannerLamp.classList.add(alarmOn ? 'red-blink' : 'gold-glow');
+            els.statusText.textContent = '⭐ 太棒了！点金色闪光星星就能五连获胜！';
+            els.desktopUltraBubble.textContent = '必杀机会到啦！快点金色星星五连胜！';
+            els.desktopMonsterBubble.textContent = '糟了糟了，奥特曼要赢啦！';
+          } else if (threats.dangerLevel >= 2) {
+            els.statusBanner.classList.add('alarm-danger');
+            els.bannerLamp.classList.add('red-blink');
+            els.statusText.textContent = state.helperEnabled
+              ? '🚨 警报！怪兽四连啦！快点红色圆圈堵住它！'
+              : '🚨 警报！胸灯闪红！怪兽四连快赢啦，快堵住！';
+            els.desktopUltraBubble.textContent = '叮咚叮咚！胸灯闪红了！快堵住小怪兽！';
+            els.desktopMonsterBubble.textContent = '哈哈！我已经有四颗连在一起啦！';
+          } else if (threats.dangerLevel === 1) {
+            els.statusBanner.classList.add('alarm-warn');
+            els.bannerLamp.classList.add('red-blink');
+            els.statusText.textContent = '⚠️ 胸灯红灯警告！怪兽形成活三威胁，小心防守！';
+            els.desktopUltraBubble.textContent = '胸灯闪红提醒！小怪兽有三连威胁，注意挡住它！';
+            els.desktopMonsterBubble.textContent = '嘿嘿，我悄悄排好了三颗，小心哦！';
+          } else {
+            els.statusText.textContent = '✨ 轮到奥特曼出招啦！点击交叉点落子';
+            els.desktopUltraBubble.textContent = state.history.length === 0
+              ? '准备出发！连成五颗就打败小怪兽！'
+              : '干得漂亮！看看下一步怎么连成五颗！';
+            els.desktopMonsterBubble.textContent = '我睁大独眼盯着你呢！';
+          }
+        } else {
+          // Monster's turn in 2-player mode
+          if (alarmOn) {
+            els.statusBanner.classList.add(threats.dangerLevel >= 2 ? 'alarm-danger' : 'alarm-warn');
+            els.bannerLamp.classList.add('red-blink');
+            els.statusText.textContent = '🚨 胸灯报警！轮到小怪兽出招！';
+          } else {
+            els.statusText.textContent = '👾 轮到小怪兽出招啦！';
+          }
+          els.desktopMonsterBubble.textContent = '轮到我小怪兽出场啦！';
+        }
+
+        // Undo button state
+        els.undoBtn.disabled = state.history.length === 0;
+      }
+
+      /* ================= Modal Helpers ================= */
+      function showResultModal(winner) {
+        els.resultCard.classList.remove('monster-won', 'draw-game');
+        if (winner === ULTRAMAN) {
+          els.resultVisual.innerHTML = buildTrophySVG();
+          els.resultTitle.textContent = '奥特曼大获全胜！';
+          els.resultDesc.textContent = '太厉害啦！五子连珠，斯派修姆光线成功打跑小怪兽！';
+        } else if (winner === MONSTER) {
+          els.resultCard.classList.add('monster-won');
+          els.resultVisual.innerHTML = `<div class="mood-silly" style="width:116px;height:116px">${buildMonsterHeroSVG()}</div>`;
+          els.resultTitle.textContent = '小怪兽偷笑啦！';
+          els.resultDesc.textContent = '小怪兽得意地跳起搞笑舞！别灰心，奥特曼再来打败它！';
+        } else {
+          els.resultCard.classList.add('draw-game');
+          els.resultVisual.innerHTML = `<div style="font-size:64px;line-height:1">🤝</div>`;
+          els.resultTitle.textContent = '平局啦！';
+          els.resultDesc.textContent = '棋盘下满啦！奥特曼和小怪兽势均力敌，再来一局吧！';
+        }
+        els.resultModal.classList.add('show');
+      }
+
+      function hideResultModal() {
+        els.resultModal.classList.remove('show');
+      }
+
+      /* ================= Game Actions ================= */
+      function cancelTimers() {
+        if (state.aiTimerId !== null) {
+          clearTimeout(state.aiTimerId);
+          state.aiTimerId = null;
+        }
+        if (state.modalTimerId !== null) {
+          clearTimeout(state.modalTimerId);
+          state.modalTimerId = null;
+        }
+        state.aiThinking = false;
+      }
+
+      function placeMove(r, c) {
+        if (state.gameOver || state.board[r][c] !== EMPTY) return false;
+
+        const player = state.currentPlayer;
+        state.board[r][c] = player;
+        state.history.push({ r, c, player });
+
+        if (player === ULTRAMAN) {
+          SoundEngine.playUltramanMove();
+        } else {
+          SoundEngine.playMonsterMove();
+        }
+
+        // Check win
+        const winCells = getWinningCells(state.board, r, c, player);
+        if (winCells.length >= 5) {
+          state.gameOver = true;
+          state.winner = player;
+          state.winLine = winCells;
+          state.scores[player] += 1;
+          state.roundScoreAwarded = player;
+          updateUI(false);
+
+          if (player === ULTRAMAN) {
+            SoundEngine.playUltramanWin();
+            triggerUltramanWinFX();
+          } else {
+            SoundEngine.playMonsterWin();
+            triggerMonsterWinFX();
+          }
+
+          state.modalTimerId = setTimeout(() => {
+            state.modalTimerId = null;
+            if (state.gameOver) showResultModal(player);
+          }, 720);
+          return true;
+        }
+
+        // Check draw
+        if (state.history.length >= BOARD_SIZE * BOARD_SIZE) {
+          state.gameOver = true;
+          state.winner = 0;
+          state.winLine = [];
+          state.roundScoreAwarded = 0;
+          updateUI(false);
+          SoundEngine.playDraw();
+          state.modalTimerId = setTimeout(() => {
+            state.modalTimerId = null;
+            if (state.gameOver) showResultModal(0);
+          }, 500);
+          return true;
+        }
+
+        // Switch turn
+        state.currentPlayer = player === ULTRAMAN ? MONSTER : ULTRAMAN;
+
+        // If AI's turn, schedule AI response
+        if (state.mode === 'ai' && state.currentPlayer === MONSTER) {
+          state.aiThinking = true;
+          updateUI(false);
+          state.aiTimerId = setTimeout(() => {
+            state.aiTimerId = null;
+            state.aiThinking = false;
+            if (state.gameOver || state.mode !== 'ai' || state.currentPlayer !== MONSTER) {
+              updateUI(false);
+              return;
+            }
+            const aiMove = chooseAIMove(state.board, state.difficulty);
+            if (aiMove) {
+              placeMove(aiMove[0], aiMove[1]);
+            }
+          }, 360);
+        } else {
+          updateUI(true);
+        }
+
+        return true;
+      }
+
+      function undoMove() {
+        if (state.history.length === 0) return;
+        SoundEngine.unlock();
+        SoundEngine.playUndo();
+
+        cancelTimers();
+        hideResultModal();
+        clearFX();
+
+        // If undoing from a finished game, revert that round's score too
+        if (state.gameOver && state.roundScoreAwarded !== 0) {
+          state.scores[state.roundScoreAwarded] = Math.max(0, state.scores[state.roundScoreAwarded] - 1);
+          state.roundScoreAwarded = 0;
+        }
+        state.gameOver = false;
+        state.winner = 0;
+        state.winLine = [];
+
+        if (state.mode === 'ai') {
+          // Revert back to Ultraman's turn
+          const last = state.history.pop();
+          state.board[last.r][last.c] = EMPTY;
+          if (last.player === MONSTER && state.history.length > 0) {
+            const prev = state.history.pop();
+            state.board[prev.r][prev.c] = EMPTY;
+          }
+          state.currentPlayer = ULTRAMAN;
+        } else {
+          // 2-Player mode: revert 1 ply
+          const last = state.history.pop();
+          state.board[last.r][last.c] = EMPTY;
+          state.currentPlayer = last.player;
+        }
+
+        state.lastAlarmLevel = 0;
+        updateUI(false);
+      }
+
+      function restartGame() {
+        SoundEngine.unlock();
+        SoundEngine.playClick();
+        cancelTimers();
+        hideResultModal();
+        clearFX();
+
+        state.board = createEmptyBoard();
+        state.currentPlayer = ULTRAMAN;
+        state.gameOver = false;
+        state.winner = 0;
+        state.winLine = [];
+        state.history = [];
+        state.roundScoreAwarded = 0;
+        state.lastAlarmLevel = 0;
+        updateUI(false);
+      }
+
+      function setMode(mode) {
+        if (state.mode === mode) return;
+        SoundEngine.unlock();
+        SoundEngine.playClick();
+        state.mode = mode;
+        els.modeAiBtn.classList.toggle('active', mode === 'ai');
+        els.modePvpBtn.classList.toggle('active', mode === 'pvp');
+        els.diffGroup.classList.toggle('hidden', mode !== 'ai');
+        restartGame();
+      }
+
+      function setDifficulty(diff) {
+        if (state.difficulty === diff) return;
+        SoundEngine.unlock();
+        SoundEngine.playClick();
+        state.difficulty = diff;
+        els.diffBtns.forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.diff === diff);
+        });
+        restartGame();
+      }
+
+      function toggleMute() {
+        SoundEngine.muted = !SoundEngine.muted;
+        els.muteBtn.classList.toggle('muted', SoundEngine.muted);
+        els.muteIcon.textContent = SoundEngine.muted ? '🔇' : '🔊';
+        els.muteText.textContent = SoundEngine.muted ? '已静音' : '声音开';
+        if (!SoundEngine.muted) {
+          SoundEngine.unlock();
+          SoundEngine.playClick();
+        }
+      }
+
+      function toggleHelper() {
+        SoundEngine.unlock();
+        SoundEngine.playClick();
+        state.helperEnabled = !state.helperEnabled;
+        els.hintToggleBtn.classList.toggle('hint-on', state.helperEnabled);
+        els.hintToggleBtn.textContent = state.helperEnabled ? '💡 提示开' : '💡 提示关';
+        updateUI(false);
+      }
+
+      /* ================= Event Listeners ================= */
+      function bindEvents() {
+        // Unlock WebAudio on first user gesture anywhere
+        const unlockOnce = () => {
+          SoundEngine.unlock();
+          window.removeEventListener('pointerdown', unlockOnce);
+          window.removeEventListener('touchstart', unlockOnce);
+        };
+        window.addEventListener('pointerdown', unlockOnce, { passive: true });
+        window.addEventListener('touchstart', unlockOnce, { passive: true });
+
+        // Board click / tap
+        els.boardGrid.addEventListener('click', (e) => {
+          const cell = e.target.closest('.cell');
+          if (!cell) return;
+          SoundEngine.unlock();
+          if (state.gameOver || state.aiThinking) return;
+          if (state.mode === 'ai' && state.currentPlayer !== ULTRAMAN) return;
+          const r = Number(cell.dataset.r);
+          const c = Number(cell.dataset.c);
+          placeMove(r, c);
+        });
+
+        els.modeAiBtn.addEventListener('click', () => setMode('ai'));
+        els.modePvpBtn.addEventListener('click', () => setMode('pvp'));
+        els.diffBtns.forEach((btn) => {
+          btn.addEventListener('click', () => setDifficulty(btn.dataset.diff));
+        });
+
+        els.muteBtn.addEventListener('click', toggleMute);
+        els.undoBtn.addEventListener('click', undoMove);
+        els.restartBtn.addEventListener('click', restartGame);
+        els.hintToggleBtn.addEventListener('click', toggleHelper);
+        els.peekBoardBtn.addEventListener('click', () => {
+          SoundEngine.playClick();
+          hideResultModal();
+        });
+        els.modalRestartBtn.addEventListener('click', restartGame);
+
+        // Close modal when tapping backdrop
+        els.resultModal.addEventListener('click', (e) => {
+          if (e.target === els.resultModal) {
+            hideResultModal();
+          }
+        });
+      }
+
+      /* ================= Boot ================= */
+      initBoardDOM();
+      bindEvents();
+      updateUI(false);
+    })();
+  </script>
+</body>
+</html>
