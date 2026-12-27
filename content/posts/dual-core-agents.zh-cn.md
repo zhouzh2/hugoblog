@@ -8,8 +8,6 @@ featuredimage: "https://files.harrybottle.top/blog/dual-core/muse-throne.webp"
 images: ["https://files.harrybottle.top/blog/dual-core/muse-throne-og.jpg"]
 ---
 
-![Muse 坐在王座上，Google Neon、GPT-6.2 Sol 与 Claude Opus 5.5 在下方听令](https://files.harrybottle.top/blog/dual-core/muse-throne.webp)
-
 刷推看到有人说，Muse（Meta 的生活助理 AI）的运行环境里居然预装了 Codex CLI，可以让 Muse 直接调起来用。我就顺手问了我的 Muse 能不能收编，这一问就折腾出了这套东西：我给 Muse 提需求，它去给 Codex 派活、审代码、跑验收，我最后拍个板就行。
 
 第一件活是给我儿子做个奥特曼打怪兽的五子棋。GPT-6.2-SOL（Codex 默认档）交上来的 UI 确实比 Muse 亲自写的好看，但下棋 AI 不太行，困难模式后手经常往莫名其妙的地方落子。我把意见转达过去，GPT自己查出了病因，改完还写了测试脚本自证（覆盖取胜、堵四、防活三），返工一次就完工了。之前让 Muse 自己搓，返工三四次，效果还没 Codex 这版好。
