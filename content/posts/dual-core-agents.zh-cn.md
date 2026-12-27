@@ -5,7 +5,7 @@ draft: false
 tags: ["AI", "Agent", "Codex", "多Agent", "工作流"]
 categories: ["技术"]
 featuredimage: "https://files.harrybottle.top/blog/dual-core/muse-throne.webp"
-images: ["https://files.harrybottle.top/blog/dual-core/muse-throne.webp"]
+images: ["https://files.harrybottle.top/blog/dual-core/muse-throne-og.jpg"]
 ---
 
 ![Muse 坐在王座上，Google Neon、GPT-6.2 Sol 与 Claude Opus 5.5 在下方听令](https://files.harrybottle.top/blog/dual-core/muse-throne.webp)
